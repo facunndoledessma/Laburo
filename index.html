@@ -1,0 +1,2143 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LABURO – Prototipo</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#CBD5E1;min-height:100vh;display:flex;justify-content:center;align-items:flex-start;padding:24px 0}
+#app{width:100%;max-width:390px;min-height:100vh;background:#F8FAFC;position:relative;overflow:hidden;box-shadow:0 8px 48px rgba(0,0,0,0.22),0 2px 8px rgba(0,0,0,0.1);border-radius:40px}
+.status-bar{background:#1B3A6B;height:48px;display:flex;align-items:center;justify-content:space-between;padding:0 24px;color:white;font-size:12px;font-weight:700;border-radius:40px 40px 0 0;flex-shrink:0}
+.screen{display:none;flex-direction:column;min-height:calc(100vh - 48px);max-height:calc(100vh - 48px);overflow:hidden}
+.screen.active{display:flex}
+.scrollable{overflow-y:auto;-webkit-overflow-scrolling:touch}
+.scrollable::-webkit-scrollbar{width:0}
+
+/* HEADER */
+.hdr{background:#1B3A6B;padding:14px 18px 16px;color:#fff;display:flex;align-items:center;gap:12px;flex-shrink:0}
+.hdr-back{width:34px;height:34px;background:rgba(255,255,255,0.18);border-radius:50%;border:none;color:#fff;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;line-height:1}
+.hdr-title{font-size:17px;font-weight:800;line-height:1.2}
+.hdr-sub{font-size:12px;opacity:.75;margin-top:2px}
+
+/* CONTENT */
+.pad{padding:16px}
+
+/* CARDS */
+.card{background:#fff;border-radius:16px;padding:16px;margin-bottom:12px;box-shadow:0 1px 4px rgba(0,0,0,.06);border:1px solid #F1F5F9}
+.card-active{background:#fff;border-radius:16px;padding:16px;margin-bottom:12px;box-shadow:0 2px 8px rgba(27,58,107,.12);border:1.5px solid #C3CDDF;cursor:pointer}
+.card-active:active{transform:scale(.99)}
+
+/* BUTTONS */
+.btn{border:none;border-radius:14px;padding:15px 20px;font-size:15px;font-weight:700;width:100%;cursor:pointer;transition:opacity .15s}
+.btn:active{opacity:.82}
+.btn-blue{background:#1B3A6B;color:#fff}
+.btn-light{background:#EEF1F8;color:#1B3A6B;border:1.5px solid #C3CDDF}
+.btn-green{background:#059669;color:#fff}
+.btn-sm{padding:10px 16px;font-size:13px;border-radius:10px}
+
+/* FORM */
+.flabel{font-size:12px;font-weight:700;color:#374151;margin-bottom:7px;display:block;text-transform:uppercase;letter-spacing:.04em}
+.finput{width:100%;padding:12px 14px;border:1.5px solid #E2E8F0;border-radius:12px;font-size:14px;color:#111827;background:#fff;outline:none;font-family:inherit}
+.finput:focus{border-color:#1B3A6B}
+textarea.finput{resize:none;height:88px}
+select.finput{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='7' viewBox='0 0 12 7'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%236B7280' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;appearance:none;padding-right:36px}
+.fgroup{margin-bottom:16px}
+.fgrid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+/* BADGES */
+.badge{display:inline-block;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:700}
+.b-blue{background:#EEF1F8;color:#1B3A6B}
+.b-green{background:#ECFDF5;color:#059669}
+.b-orange{background:#FFF7ED;color:#B45309}
+.b-red{background:#FEF2F2;color:#DC2626}
+.b-gray{background:#F1F5F9;color:#475569}
+
+/* AVATAR */
+.av{border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;flex-shrink:0}
+.av-md{width:46px;height:46px;font-size:16px}
+.av-lg{width:70px;height:70px;font-size:24px}
+.av-sm{width:30px;height:30px;font-size:11px}
+
+/* STARS */
+.stars{color:#F59E0B}
+.star-dim{color:#D1D5DB}
+
+/* DIVIDER */
+.div{height:1px;background:#F1F5F9;margin:12px 0}
+
+/* ROW HELPERS */
+.row{display:flex;align-items:center;gap:10px}
+.row-sb{display:flex;align-items:center;justify-content:space-between}
+.col{display:flex;flex-direction:column}
+
+/* SECTION TITLE */
+.stitle{font-size:11px;font-weight:800;color:#94A3B8;text-transform:uppercase;letter-spacing:.07em;margin-bottom:10px}
+
+/* CHIP */
+.chip{display:inline-block;padding:5px 11px;border-radius:20px;font-size:12px;font-weight:600;background:#F1F5F9;color:#475569;margin:3px 3px 3px 0;border:1.5px solid #E2E8F0;cursor:pointer}
+.chip-sel{background:#EEF1F8;color:#1B3A6B;border-color:#1B3A6B}
+
+/* CAT GRID */
+.cat-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px;margin-bottom:4px}
+.cat-card{border:1.5px solid #E2E8F0;border-radius:14px;padding:13px 8px;text-align:center;cursor:pointer;background:#fff;transition:all .15s}
+.cat-card:active{transform:scale(.97)}
+.cat-card.sel{border-color:#1B3A6B;background:#EEF1F8}
+.cat-icon{font-size:22px;margin-bottom:5px}
+.cat-name{font-size:11px;font-weight:700;color:#374151}
+.cat-card.sel .cat-name{color:#1B3A6B}
+
+/* INFO ROW */
+.irow{display:flex;align-items:flex-start;gap:7px;font-size:13px;color:#64748B;margin-bottom:5px}
+
+/* PRICE BOX */
+.pbox{background:#ECFDF5;border-radius:10px;padding:9px 12px;text-align:center}
+.pbox-blue{background:#EEF1F8}
+
+/* TAB BAR */
+.tabbar{background:#fff;border-top:1px solid #E2E8F0;display:flex;height:64px;flex-shrink:0}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;gap:3px;color:#94A3B8;font-size:10px;font-weight:600}
+.tab.on{color:#1B3A6B}
+.tab-ic{font-size:22px;line-height:1}
+.notif-wrap{position:relative;display:inline-block}
+.ndot{position:absolute;top:-1px;right:-3px;width:8px;height:8px;background:#EF4444;border-radius:50%;border:2px solid #fff}
+
+/* CHAT */
+.chat-area{flex:1;overflow-y:auto;padding:14px 16px;display:flex;flex-direction:column;gap:10px;background:#F1F5F9}
+.chat-area::-webkit-scrollbar{width:0}
+.bubble{max-width:78%;padding:10px 14px;border-radius:18px;font-size:14px;line-height:1.45}
+.b-in{background:#fff;color:#111827;align-self:flex-start;border-bottom-left-radius:4px;box-shadow:0 1px 3px rgba(0,0,0,.07)}
+.b-out{background:#1B3A6B;color:#fff;align-self:flex-end;border-bottom-right-radius:4px}
+.btime{font-size:10px;opacity:.55;margin-top:4px}
+.chat-bar{background:#fff;padding:10px 14px;border-top:1px solid #E2E8F0;display:flex;gap:10px;align-items:center;flex-shrink:0}
+.chat-in{flex:1;border:1.5px solid #E2E8F0;border-radius:22px;padding:9px 16px;font-size:14px;outline:none;font-family:inherit}
+.chat-in:focus{border-color:#1B3A6B}
+.chat-send{width:40px;height:40px;background:#1B3A6B;border:none;border-radius:50%;color:#fff;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+
+/* HISTORY ITEM */
+.hitem{background:#fff;border-radius:14px;padding:14px;margin-bottom:10px;border:1px solid #F1F5F9;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+
+/* STAR RATING */
+.star-row{display:flex;gap:6px;font-size:38px;justify-content:center}
+.sr-star{cursor:pointer;transition:color .12s;color:#D1D5DB}
+.sr-star.on{color:#F59E0B}
+
+/* SUCCESS */
+.success-wrap{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px 24px;text-align:center}
+.success-ico{width:80px;height:80px;background:#ECFDF5;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:40px;margin:0 auto 22px}
+
+/* TOAST */
+.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#1E293B;color:#fff;padding:10px 22px;border-radius:22px;font-size:13px;font-weight:600;z-index:99;opacity:0;transition:opacity .25s;white-space:nowrap;pointer-events:none}
+.toast.show{opacity:1}
+
+/* STAT PILL */
+.stat-pill{flex:1;background:rgba(255,255,255,.14);border-radius:12px;padding:11px 6px;text-align:center}
+.sp-num{font-size:20px;font-weight:900;color:#fff}
+.sp-lbl{font-size:10px;color:rgba(255,255,255,.7);margin-top:1px}
+
+/* HOME HERO – warm sunset gradient evocando obra */
+.home-hero{background:linear-gradient(175deg,#0F2347 0%,#1B3A6B 30%,#6B3412 68%,#D97706 100%);padding:0 0 28px;color:#fff;text-align:center;border-radius:0;position:relative;overflow:hidden}
+.home-hero-top{padding:40px 24px 32px;position:relative;z-index:2}
+.home-hero::before{content:'';position:absolute;bottom:0;left:0;right:0;height:80px;background:linear-gradient(to top,rgba(0,0,0,.25),transparent);z-index:1;pointer-events:none}
+
+/* LOGO SVG CONTAINER */
+.logo-wrap{display:flex;justify-content:center;margin-bottom:18px}
+.tagline{font-size:13px;color:rgba(255,255,255,.82);line-height:1.6;margin-top:6px}
+
+/* MODE BUTTONS */
+.mode-section{padding:0 18px;position:relative;z-index:2}
+.mode-btn{border-radius:18px;padding:20px;cursor:pointer;border:2px solid transparent;text-align:left;width:100%;transition:all .15s;margin-bottom:12px}
+.mode-btn:active{transform:scale(.98)}
+.mode-client{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.28);color:#fff;backdrop-filter:blur(4px)}
+.mode-client:hover{background:rgba(255,255,255,.18)}
+.mode-prest{background:#fff;border-color:rgba(255,255,255,.2);color:#111827;box-shadow:0 4px 16px rgba(0,0,0,.2)}
+.mb-ic{font-size:28px;margin-bottom:8px}
+.mb-t{font-size:17px;font-weight:800;margin-bottom:4px}
+.mb-d{font-size:13px;opacity:.75;line-height:1.4}
+.mode-prest .mb-d{color:#64748B}
+.mode-client .mb-d{color:rgba(255,255,255,.75)}
+
+/* LIVE FEED */
+.live-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.live-badge{display:flex;align-items:center;gap:5px;background:#ECFDF5;border:1px solid #A7F3D0;border-radius:20px;padding:4px 10px;font-size:11px;font-weight:800;color:#065F46}
+.live-dot{width:7px;height:7px;background:#10B981;border-radius:50%;animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.55;transform:scale(.85)}}
+.feed-card{background:#fff;border-radius:14px;padding:14px;margin-bottom:10px;border:1px solid #F1F5F9;box-shadow:0 1px 5px rgba(0,0,0,.06)}
+.feed-trade{display:flex;align-items:center;gap:6px;margin-bottom:8px}
+.feed-trade-label{font-size:11px;font-weight:800;color:#475569;text-transform:uppercase;letter-spacing:.05em}
+.feed-time{font-size:11px;color:#94A3B8}
+.feed-title{font-size:14px;font-weight:800;color:#111827;margin-bottom:5px;line-height:1.35}
+.feed-loc{font-size:12px;color:#64748B;margin-bottom:9px}
+.feed-proc{font-size:12px;color:#475569;background:#F8FAFC;border-radius:8px;padding:8px 10px;line-height:1.5;margin-bottom:9px;border-left:3px solid #E2E8F0}
+.feed-footer{display:flex;align-items:center;gap:0}
+.feed-stat{flex:1;text-align:center}
+.feed-stat-val{font-size:15px;font-weight:900}
+.feed-stat-lbl{font-size:10px;color:#94A3B8;margin-top:1px}
+.feed-divider{width:1px;height:32px;background:#F1F5F9}
+.feed-stars{color:#F59E0B;font-size:12px}
+
+/* GOLD ACCENT */
+.gold{color:#C99800}
+.gold-bg{background:#FFFBEB;border:1px solid #FDE68A}
+.price-highlight{font-size:16px;font-weight:900;color:#059669}
+
+/* CLIENT HERO BANNER */
+.cli-banner{background:linear-gradient(135deg,#1B3A6B,#2D6BC4);border-radius:18px;padding:20px;color:#fff;margin-bottom:18px}
+
+/* MARKET HEADER for prestador */
+.market-hdr{background:linear-gradient(135deg,#1B3A6B 0%,#2D5A9B 100%);border-radius:14px;padding:14px 16px;margin-bottom:16px;border:1px solid rgba(255,255,255,.1)}
+
+/* SEARCH HERO – entry point al buscador, el activo principal */
+.search-hero{background:linear-gradient(155deg,#0B1B33 0%,#1B3A6B 55%,#2D5A9B 100%);border-radius:20px;padding:20px;margin-bottom:18px;cursor:pointer;box-shadow:0 8px 24px rgba(15,35,71,.35);position:relative;overflow:hidden;border:1px solid rgba(255,255,255,.08)}
+.search-hero:active{transform:scale(.99)}
+.search-hero::after{content:'';position:absolute;top:-40%;right:-20%;width:140px;height:140px;background:radial-gradient(circle,rgba(242,185,0,.18),transparent 70%);pointer-events:none}
+.search-fake-input{background:rgba(255,255,255,.12);border:1.5px solid rgba(255,255,255,.18);border-radius:12px;padding:13px 14px;display:flex;align-items:center;gap:10px;margin-top:14px}
+.counter-row{display:flex;align-items:baseline;justify-content:center;gap:6px;margin-top:14px;padding-top:14px;border-top:1px solid rgba(255,255,255,.12)}
+.counter-num{font-size:26px;font-weight:900;color:#F2B900;letter-spacing:-.5px;transition:opacity .15s}
+.counter-lbl{font-size:11px;color:rgba(255,255,255,.65);line-height:1.4}
+
+/* SEARCH SCREEN */
+.search-input-wrap{position:relative;margin-bottom:14px}
+.search-input-wrap span.ic{position:absolute;left:15px;top:50%;transform:translateY(-50%);font-size:17px;pointer-events:none}
+.search-input{width:100%;padding:14px 16px 14px 44px;border:1.5px solid #E2E8F0;border-radius:14px;font-size:15px;outline:none;font-family:inherit;background:#fff}
+.search-input:focus{border-color:#1B3A6B}
+.live-counter-banner{background:linear-gradient(135deg,#0B1B33,#1B3A6B 60%,#2D5A9B);border-radius:16px;padding:18px;margin-bottom:16px;text-align:center;color:#fff;position:relative;overflow:hidden}
+
+/* AVERAGE PRICE BANNER – el momento "wow" de la demo */
+.avg-banner{background:linear-gradient(135deg,#92400E,#C99800 60%,#F2B900);border-radius:16px;padding:18px;margin-bottom:16px;text-align:center;color:#fff;transition:background .3s}
+.avg-num{font-size:36px;font-weight:900;letter-spacing:-1px;margin-top:4px;transition:opacity .15s}
+.avg-sub{font-size:12px;color:rgba(255,255,255,.85);margin-top:4px;line-height:1.4}
+.avg-range{display:flex;justify-content:center;gap:22px;margin-top:13px;padding-top:13px;border-top:1px solid rgba(255,255,255,.25)}
+.avg-range-item{text-align:center}
+.avg-range-val{font-size:15px;font-weight:800}
+.avg-range-lbl{font-size:9px;color:rgba(255,255,255,.75);margin-top:2px;letter-spacing:.04em}
+.feed-materials{font-size:11px;color:#64748B;margin-bottom:9px;display:flex;align-items:flex-start;gap:5px}
+.feed-province{display:inline-block;background:#EEF1F8;color:#1B3A6B;font-size:10px;font-weight:800;padding:2px 8px;border-radius:8px;margin-left:6px;text-transform:uppercase;letter-spacing:.03em}
+
+/* MERCADO PAGO */
+.mp-spinner{width:48px;height:48px;border:4px solid #E2E8F0;border-top-color:#009EE3;border-radius:50%;margin:0 auto;animation:mp-spin .8s linear infinite}
+@keyframes mp-spin{to{transform:rotate(360deg)}}
+
+/* JOB CARD */
+.job-card{background:#fff;border-radius:16px;padding:16px;margin-bottom:12px;box-shadow:0 1px 4px rgba(0,0,0,.06);border:1px solid #F1F5F9;cursor:pointer}
+.job-card:active{box-shadow:0 2px 10px rgba(27,58,107,.14)}
+
+/* ALERT BOX */
+.alert{border-radius:12px;padding:13px 14px;margin-bottom:14px}
+.alert-yellow{background:#FFFBEB;border:1px solid #FDE68A}
+.alert-blue{background:#EEF1F8;border:1px solid #C3CDDF}
+.alert-green{background:#ECFDF5;border:1px solid #A7F3D0}
+
+/* PHOTO PLACEHOLDER */
+.photo-ph{border:2px dashed #CBD5E1;border-radius:12px;padding:24px;text-align:center;cursor:pointer}
+
+/* PROFILE HEADER */
+.profile-hero{background:#fff;padding:20px;border-bottom:1px solid #F1F5F9}
+.profile-stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:14px 0}
+.ps-box{background:#F8FAFC;border-radius:10px;padding:10px;text-align:center}
+.ps-num{font-size:19px;font-weight:900;margin-bottom:2px}
+
+/* LOCATION BOX */
+.loc-box{background:#EEF1F8;border:1.5px solid #C3CDDF;border-radius:12px;padding:12px 14px;display:flex;align-items:center;gap:10px}
+
+/* LOCATION BAR */
+.loc-bar{background:#fff;border-bottom:1px solid #F1F5F9;padding:9px 18px;display:flex;align-items:center;gap:7px;flex-shrink:0}
+.loc-bar-text{font-size:13px;color:#374151;font-weight:600;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.loc-bar-btn{font-size:12px;color:#1B3A6B;font-weight:700;background:none;border:none;cursor:pointer;white-space:nowrap;padding:0}
+
+/* LOCATION MODAL */
+.loc-modal{position:absolute;inset:0;background:rgba(0,0,0,.45);z-index:50;display:none;align-items:flex-end;flex-direction:column;justify-content:flex-end}
+.loc-modal.open{display:flex}
+.loc-sheet{background:#fff;border-radius:24px 24px 0 0;width:100%;max-height:75%;display:flex;flex-direction:column}
+.loc-sheet-hdr{padding:18px 20px 14px;border-bottom:1px solid #F1F5F9;flex-shrink:0}
+.loc-sheet-list{overflow-y:auto;-webkit-overflow-scrolling:touch;flex:1;padding-bottom:24px}
+.loc-sheet-list::-webkit-scrollbar{width:0}
+.loc-group{padding:12px 20px 4px;font-size:11px;font-weight:800;color:#94A3B8;text-transform:uppercase;letter-spacing:.07em}
+.loc-item{padding:13px 20px;font-size:15px;color:#111827;cursor:pointer;display:flex;align-items:center;gap:10px;border-bottom:1px solid #F8FAFC}
+.loc-item:active{background:#F8FAFC}
+.loc-item.selected{color:#1B3A6B;font-weight:700}
+.loc-item.selected::after{content:'✓';margin-left:auto;font-size:16px;color:#1B3A6B}
+
+/* SCREEN TRANSITION */
+.screen.active{animation:fadeIn .18s ease}
+@keyframes fadeIn{from{opacity:.6;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+
+/* TYPING INDICATOR */
+.typing-wrap{display:flex;align-items:center;gap:5px;padding:10px 14px;background:#fff;border-radius:18px;border-bottom-left-radius:4px;align-self:flex-start;box-shadow:0 1px 3px rgba(0,0,0,.07);width:fit-content}
+.typing-dot{width:7px;height:7px;background:#94A3B8;border-radius:50%;animation:tdot 1.2s ease-in-out infinite}
+.typing-dot:nth-child(2){animation-delay:.22s}
+.typing-dot:nth-child(3){animation-delay:.44s}
+@keyframes tdot{0%,80%,100%{transform:scale(.75);opacity:.4}40%{transform:scale(1.1);opacity:1}}
+
+/* SEARCH CLEAR BUTTON */
+.search-clear{position:absolute;right:14px;top:50%;transform:translateY(-50%);background:#CBD5E1;border:none;border-radius:50%;width:22px;height:22px;font-size:11px;cursor:pointer;display:none;align-items:center;justify-content:center;color:#475569;line-height:1;flex-shrink:0;transition:background .15s}
+.search-clear.visible{display:flex}
+.search-clear:hover{background:#94A3B8}
+
+/* COUNTER PULSE */
+@keyframes counterPop{0%{transform:scale(1)}40%{transform:scale(1.1)}100%{transform:scale(1)}}
+.counter-pop{animation:counterPop .28s ease}
+
+/* CARD HOVER (desktop preview) */
+@media(hover:hover){
+  .card-active:hover{box-shadow:0 4px 18px rgba(27,58,107,.18);border-color:#A3B4CC;transform:translateY(-1px)}
+  .job-card:hover{box-shadow:0 4px 14px rgba(27,58,107,.14);transform:translateY(-1px)}
+  .feed-card:hover{box-shadow:0 3px 12px rgba(0,0,0,.1)}
+  .mode-btn:hover{opacity:.9}
+}
+.card-active,.job-card{transition:all .15s}
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- STATUS BAR -->
+<div class="status-bar">
+  <span id="clock">9:41</span>
+  <span style="font-size:14px">●●●● 🔋</span>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- ═══════════════════════════════════════════
+     SCREEN: HOME
+═══════════════════════════════════════════ -->
+<div class="screen active" id="s-home">
+  <div class="home-hero" style="flex:1;display:flex;flex-direction:column;justify-content:center">
+    <div class="home-hero-top">
+      <!-- LOGO -->
+      <div class="logo-wrap">
+        <svg width="110" height="120" viewBox="0 0 110 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- Shield shape -->
+          <path d="M55 4L8 22V60C8 85 29 107 55 116C81 107 102 85 102 60V22L55 4Z" fill="#1B3A6B" stroke="rgba(255,255,255,0.2)" stroke-width="1.5"/>
+          <!-- House icon (white) -->
+          <path d="M55 34L32 52H38V74H52V62H58V74H72V52H78L55 34Z" fill="white" opacity="0.95"/>
+          <!-- Gold checkmark circle -->
+          <circle cx="78" cy="84" r="16" fill="#F2B900"/>
+          <path d="M70 84L76 90L87 79" stroke="white" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <!-- BRAND NAME -->
+      <div style="font-size:36px;font-weight:900;letter-spacing:-1px;color:#fff;margin-bottom:4px;text-shadow:0 2px 8px rgba(0,0,0,.3)">LABURO</div>
+      <div class="tagline">Conexiones de Confianza para el Hogar<br>
+        <span style="font-size:11px;opacity:.65">Precios reales · Profesionales verificados en tu zona</span>
+      </div>
+    </div>
+
+    <!-- MODE SELECTOR -->
+    <div class="mode-section">
+      <!-- LOCATION SELECTOR -->
+      <div onclick="openLocPicker()" style="background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);border-radius:12px;padding:10px 14px;display:flex;align-items:center;gap:8px;margin-bottom:14px;cursor:pointer;backdrop-filter:blur(4px)">
+        <span style="font-size:16px">📍</span>
+        <div style="flex:1">
+          <div style="font-size:10px;color:rgba(255,255,255,.55);font-weight:700;text-transform:uppercase;letter-spacing:.06em">Tu ubicación</div>
+          <div style="font-size:14px;font-weight:700;color:#fff" id="home-loc-display">Tu zona</div>
+        </div>
+        <span style="font-size:12px;color:rgba(255,255,255,.6);font-weight:700">Cambiar ▾</span>
+      </div>
+      <div style="font-size:12px;font-weight:700;color:rgba(255,255,255,.6);text-transform:uppercase;letter-spacing:.08em;margin-bottom:12px;text-align:center">¿Cómo querés ingresar?</div>
+      <button class="mode-btn mode-client" onclick="go('s-cliente-home')">
+        <div class="row-sb">
+          <div>
+            <div class="mb-t">🔧 Soy Cliente</div>
+            <div class="mb-d">Necesito un profesional para mi hogar o local</div>
+          </div>
+          <span style="font-size:22px;opacity:.7">→</span>
+        </div>
+      </button>
+      <button class="mode-btn mode-prest" onclick="go('s-prest-home')">
+        <div class="row-sb">
+          <div>
+            <div class="mb-t" style="color:#1B3A6B">👷 Soy Prestador</div>
+            <div class="mb-d">Ofrezco servicios y quiero conseguir más clientes</div>
+          </div>
+          <span style="font-size:22px;color:#94A3B8">→</span>
+        </div>
+      </button>
+      <div style="text-align:center;padding-top:4px">
+        <div style="font-size:11px;color:rgba(255,255,255,.45)">Profesionales verificados en tu zona</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     SCREEN: CLIENTE HOME
+═══════════════════════════════════════════ -->
+<div class="screen" id="s-cliente-home">
+  <div class="hdr">
+    <button class="hdr-back" onclick="go('s-home')">←</button>
+    <div style="flex:1">
+      <div class="hdr-title">LABURO</div>
+      <div class="hdr-sub">Buenos días, Lucía 👋</div>
+    </div>
+    <svg width="28" height="30" viewBox="0 0 110 120" fill="none"><path d="M55 4L8 22V60C8 85 29 107 55 116C81 107 102 85 102 60V22L55 4Z" fill="white" opacity="0.9"/><path d="M55 34L32 52H38V74H52V62H58V74H72V52H78L55 34Z" fill="#1B3A6B"/><circle cx="78" cy="84" r="14" fill="#F2B900"/><path d="M71 84L76 89L86 79" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </div>
+  <!-- LOCATION BAR -->
+  <div class="loc-bar">
+    <span style="font-size:15px">📍</span>
+    <span class="loc-bar-text user-loc-display">Tu zona</span>
+    <button class="loc-bar-btn" onclick="openLocPicker()">Cambiar ubicación →</button>
+  </div>
+  <div class="scrollable" style="flex:1">
+    <div class="pad">
+
+      <!-- ======= BUSCADOR HERO – EL ACTIVO PRINCIPAL ======= -->
+      <div class="search-hero" onclick="go('s-buscador')">
+        <div class="live-badge" style="background:rgba(16,185,129,.16);border-color:rgba(110,231,183,.3);color:#6EE7B7"><span class="live-dot"></span>EN VIVO · TODO EL PAÍS</div>
+        <div style="font-size:18px;font-weight:900;color:#fff;margin-top:12px;margin-bottom:5px;line-height:1.3">Buscá antes de publicar</div>
+        <div style="font-size:13px;color:rgba(255,255,255,.75);line-height:1.5">Mirá cuánto se cobró por un trabajo como el tuyo, en cualquier provincia del país</div>
+        <div class="search-fake-input">
+          <span style="font-size:16px">🔍</span>
+          <span style="font-size:13px;color:rgba(255,255,255,.65)">Ej: "destapación", "termotanque", "pintura"...</span>
+        </div>
+        <div class="counter-row">
+          <span class="counter-num job-counter-display">18.452</span>
+          <span class="counter-lbl">trabajos con precio<br>verificado y en vivo</span>
+        </div>
+      </div>
+
+      <!-- BANNER PUBLICAR -->
+      <div class="cli-banner" style="margin-bottom:18px">
+        <div style="font-size:16px;font-weight:800;margin-bottom:5px">¿Tenés algo para arreglar?</div>
+        <div style="font-size:13px;opacity:.85;margin-bottom:14px;line-height:1.5">Publicá tu trabajo y recibí presupuestos con historial real de precios</div>
+        <button onclick="go('s-cliente-publicar')" style="background:#F2B900;color:#1B3A6B;border:none;border-radius:10px;padding:10px 18px;font-size:13px;font-weight:800;cursor:pointer">+ Publicar trabajo</button>
+      </div>
+
+      <!-- TRABAJO EN CURSO -->
+      <div class="stitle">Trabajo en curso</div>
+      <div class="card" style="margin-bottom:18px">
+        <div class="row-sb" style="margin-bottom:8px">
+          <span class="badge b-orange">En curso</span>
+          <span style="font-size:12px;color:#94A3B8">Hace 2 días</span>
+        </div>
+        <div style="font-size:15px;font-weight:700;color:#111827;margin-bottom:6px">Pérdida de agua en baño</div>
+        <div class="irow"><span>🔧</span><span>Roberto Silva · Plomero</span></div>
+        <div class="irow"><span>📍</span><span>Zona Centro</span></div>
+        <div class="div"></div>
+        <div class="row" style="gap:8px">
+          <button onclick="go('s-cliente-chat')" class="btn btn-light btn-sm" style="flex:1">💬 Ver chat</button>
+          <button onclick="go('s-cliente-calificar')" class="btn btn-green btn-sm" style="flex:1">✓ Calificar</button>
+        </div>
+      </div>
+
+      <!-- ======= FEED DE PRECIOS EN VIVO (tendencia local) ======= -->
+      <div class="live-header">
+        <div>
+          <div style="font-size:15px;font-weight:900;color:#111827">Tendencia en tu zona</div>
+          <div style="font-size:12px;color:#64748B;margin-top:1px">📍 <span class="user-loc-display">Tu zona</span> · trabajos verificados</div>
+        </div>
+        <div class="live-badge"><span class="live-dot"></span>EN VIVO</div>
+      </div>
+
+      <!-- FEED CARD 1 -->
+      <div class="feed-card">
+        <div class="feed-trade">
+          <span style="font-size:16px">⚡</span>
+          <span class="feed-trade-label">Electricidad</span>
+          <span style="flex:1"></span>
+          <span class="feed-time">Hace 8 min</span>
+        </div>
+        <div class="feed-title">Cambio de termomagnética 20A</div>
+        <div class="feed-loc">📍 Zona Centro · por Hernán R.</div>
+        <div class="feed-proc">"Reemplazo de térmica en tablero seccional, revisión de circuito y prueba de carga. Sin inconvenientes."</div>
+        <div class="feed-footer">
+          <div class="feed-stat">
+            <div class="feed-stat-val" style="color:#1B3A6B">1 hs</div>
+            <div class="feed-stat-lbl">DURACIÓN</div>
+          </div>
+          <div class="feed-divider"></div>
+          <div class="feed-stat">
+            <div class="feed-stat-val" style="color:#059669">$8.500</div>
+            <div class="feed-stat-lbl">COBRADO</div>
+          </div>
+          <div class="feed-divider"></div>
+          <div class="feed-stat">
+            <div class="feed-stat-val feed-stars">★★★★★</div>
+            <div class="feed-stat-lbl">CALIFIC.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- FEED CARD 2 -->
+      <div class="feed-card">
+        <div class="feed-trade">
+          <span style="font-size:16px">🚿</span>
+          <span class="feed-trade-label">Plomería</span>
+          <span style="flex:1"></span>
+          <span class="feed-time">Hace 23 min</span>
+        </div>
+        <div class="feed-title">Destapación de cañería cocina</div>
+        <div class="feed-loc">📍 Zona Norte · por Roberto S.</div>
+        <div class="feed-proc">"Destapación con sonda eléctrica. Obstrucción de grasa a 2m. Se limpió y verificó drenaje correcto."</div>
+        <div class="feed-footer">
+          <div class="feed-stat">
+            <div class="feed-stat-val" style="color:#1B3A6B">1,5 hs</div>
+            <div class="feed-stat-lbl">DURACIÓN</div>
+          </div>
+          <div class="feed-divider"></div>
+          <div class="feed-stat">
+            <div class="feed-stat-val" style="color:#059669">$10.000</div>
+            <div class="feed-stat-lbl">COBRADO</div>
+          </div>
+          <div class="feed-divider"></div>
+          <div class="feed-stat">
+            <div class="feed-stat-val feed-stars">★★★★★</div>
+            <div class="feed-stat-lbl">CALIFIC.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- FEED CARD 3 -->
+      <div class="feed-card">
+        <div class="feed-trade">
+          <span style="font-size:16px">🔥</span>
+          <span class="feed-trade-label">Gas</span>
+          <span style="flex:1"></span>
+          <span class="feed-time">Hace 41 min</span>
+        </div>
+        <div class="feed-title">Service calefón 14L</div>
+        <div class="feed-loc">📍 Zona Sur · por Diego F.</div>
+        <div class="feed-proc">"Limpieza quemador, revisión válvula de seguridad, ajuste piloto y test de temperatura. Todo correcto."</div>
+        <div class="feed-footer">
+          <div class="feed-stat">
+            <div class="feed-stat-val" style="color:#1B3A6B">2 hs</div>
+            <div class="feed-stat-lbl">DURACIÓN</div>
+          </div>
+          <div class="feed-divider"></div>
+          <div class="feed-stat">
+            <div class="feed-stat-val" style="color:#059669">$18.000</div>
+            <div class="feed-stat-lbl">COBRADO</div>
+          </div>
+          <div class="feed-divider"></div>
+          <div class="feed-stat">
+            <div class="feed-stat-val feed-stars" style="color:#F59E0B">★★★★<span style="color:#D1D5DB">★</span></div>
+            <div class="feed-stat-lbl">CALIFIC.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- FEED CARD 4 -->
+      <div class="feed-card">
+        <div class="feed-trade">
+          <span style="font-size:16px">⚡</span>
+          <span class="feed-trade-label">Electricidad</span>
+          <span style="flex:1"></span>
+          <span class="feed-time">Hace 1h 10m</span>
+        </div>
+        <div class="feed-title">Instalación 3 ventiladores de techo</div>
+        <div class="feed-loc">📍 Zona Este · por Carlos M.</div>
+        <div class="feed-proc">"Instalación de cajas octogonales nuevas, cableado y conexión de 3 ventiladores. Puesta a tierra verificada."</div>
+        <div class="feed-footer">
+          <div class="feed-stat">
+            <div class="feed-stat-val" style="color:#1B3A6B">3 hs</div>
+            <div class="feed-stat-lbl">DURACIÓN</div>
+          </div>
+          <div class="feed-divider"></div>
+          <div class="feed-stat">
+            <div class="feed-stat-val" style="color:#059669">$24.000</div>
+            <div class="feed-stat-lbl">COBRADO</div>
+          </div>
+          <div class="feed-divider"></div>
+          <div class="feed-stat">
+            <div class="feed-stat-val feed-stars">★★★★★</div>
+            <div class="feed-stat-lbl">CALIFIC.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- FEED CARD 5 -->
+      <div class="feed-card">
+        <div class="feed-trade">
+          <span style="font-size:16px">🎨</span>
+          <span class="feed-trade-label">Pintura</span>
+          <span style="flex:1"></span>
+          <span class="feed-time">Hace 2 horas</span>
+        </div>
+        <div class="feed-title">Pintura habitación 12 m²</div>
+        <div class="feed-loc">📍 Zona Oeste · por Marcelo G.</div>
+        <div class="feed-proc">"Masillado, lija, 2 manos de látex lavable. Incluye materiales y protección de pisos."</div>
+        <div class="feed-footer">
+          <div class="feed-stat">
+            <div class="feed-stat-val" style="color:#1B3A6B">6 hs</div>
+            <div class="feed-stat-lbl">DURACIÓN</div>
+          </div>
+          <div class="feed-divider"></div>
+          <div class="feed-stat">
+            <div class="feed-stat-val" style="color:#059669">$35.000</div>
+            <div class="feed-stat-lbl">COBRADO</div>
+          </div>
+          <div class="feed-divider"></div>
+          <div class="feed-stat">
+            <div class="feed-stat-val feed-stars" style="color:#F59E0B">★★★★<span style="color:#D1D5DB">★</span></div>
+            <div class="feed-stat-lbl">CALIFIC.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- FEED CARD 6 -->
+      <div class="feed-card">
+        <div class="feed-trade">
+          <span style="font-size:16px">❄️</span>
+          <span class="feed-trade-label">Aire Acondicionado</span>
+          <span style="flex:1"></span>
+          <span class="feed-time">Hace 3 horas</span>
+        </div>
+        <div class="feed-title">Instalación split 3000 frigorías</div>
+        <div class="feed-loc">📍 Tu zona · por Jorge R.</div>
+        <div class="feed-proc">"Instalación de split nuevo, cañería de cobre, desagüe y prueba de funcionamiento. Carga de gas incluida."</div>
+        <div class="feed-footer">
+          <div class="feed-stat">
+            <div class="feed-stat-val" style="color:#1B3A6B">2,5 hs</div>
+            <div class="feed-stat-lbl">DURACIÓN</div>
+          </div>
+          <div class="feed-divider"></div>
+          <div class="feed-stat">
+            <div class="feed-stat-val" style="color:#059669">$32.000</div>
+            <div class="feed-stat-lbl">COBRADO</div>
+          </div>
+          <div class="feed-divider"></div>
+          <div class="feed-stat">
+            <div class="feed-stat-val feed-stars">★★★★★</div>
+            <div class="feed-stat-lbl">CALIFIC.</div>
+          </div>
+        </div>
+      </div>
+      <!-- /feed -->
+
+      <button class="btn btn-light" onclick="go('s-buscador')" style="margin-bottom:8px">🔍 Buscar en todo el país →</button>
+
+    </div>
+  </div>
+  <div class="tabbar">
+    <div class="tab on"><span class="tab-ic">🏠</span>Inicio</div>
+    <div class="tab" onclick="go('s-buscador')"><span class="tab-ic">🔍</span>Buscar</div>
+    <div class="tab" onclick="go('s-cliente-publicar')"><span class="tab-ic">➕</span>Publicar</div>
+    <div class="tab" onclick="go('s-cliente-chat')">
+      <span class="tab-ic">
+        <span class="notif-wrap">💬<span class="ndot"></span></span>
+      </span>
+      Mensajes
+    </div>
+    <div class="tab" onclick="toast('👤 Perfil disponible próximamente')"><span class="tab-ic">👤</span>Perfil</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     SCREEN: CLIENTE PUBLICAR
+═══════════════════════════════════════════ -->
+<div class="screen" id="s-cliente-publicar">
+  <div class="hdr">
+    <button class="hdr-back" onclick="go('s-cliente-home')">←</button>
+    <div>
+      <div class="hdr-title">Publicar trabajo</div>
+      <div class="hdr-sub">Contanos qué necesitás</div>
+    </div>
+  </div>
+  <div class="scrollable" style="flex:1">
+    <div class="pad" style="padding-bottom:32px">
+      <div class="gold-bg" style="border-radius:12px;padding:12px 14px;margin-bottom:16px;display:flex;align-items:center;gap:10px;cursor:pointer" onclick="go('s-buscador')">
+        <span style="font-size:18px">💡</span>
+        <div style="flex:1">
+          <div style="font-size:13px;font-weight:800;color:#92400E">¿Ya viste cuánto se cobró por esto?</div>
+          <div style="font-size:11px;color:#B45309">Buscá un trabajo similar antes de publicar</div>
+        </div>
+        <span style="font-size:13px;color:#B45309;font-weight:800">Buscar →</span>
+      </div>
+      <div class="fgroup">
+        <label class="flabel">¿Qué tipo de servicio necesitás?</label>
+        <div class="cat-grid">
+          <div class="cat-card" onclick="selCat(this)"><div class="cat-icon">⚡</div><div class="cat-name">Electricidad</div></div>
+          <div class="cat-card" onclick="selCat(this)"><div class="cat-icon">🔥</div><div class="cat-name">Gas</div></div>
+          <div class="cat-card sel" onclick="selCat(this)"><div class="cat-icon">🚿</div><div class="cat-name">Plomería</div></div>
+          <div class="cat-card" onclick="selCat(this)"><div class="cat-icon">🪵</div><div class="cat-name">Carpintería</div></div>
+          <div class="cat-card" onclick="selCat(this)"><div class="cat-icon">🎨</div><div class="cat-name">Pintura</div></div>
+          <div class="cat-card" onclick="selCat(this)"><div class="cat-icon">❄️</div><div class="cat-name">Aire Ac.</div></div>
+        </div>
+      </div>
+      <div class="fgroup">
+        <label class="flabel">Describí el problema</label>
+        <textarea class="finput" placeholder="Describí con detalle qué necesitás...">Tengo una pérdida de agua debajo del lavatorio del baño. Gotea continuamente y hay humedad en el placard de abajo.</textarea>
+      </div>
+      <div class="fgroup">
+        <label class="flabel">Urgencia</label>
+        <select class="finput">
+          <option>Normal (puede esperar unos días)</option>
+          <option>Urgente (necesito solución hoy)</option>
+          <option>Flexible (esta semana)</option>
+        </select>
+      </div>
+      <div class="fgroup">
+        <label class="flabel">Ubicación</label>
+        <div class="loc-box" onclick="openLocPicker()" style="cursor:pointer">
+          <span style="font-size:20px">📍</span>
+          <div style="flex:1">
+            <div style="font-size:14px;font-weight:700;color:#111827" class="user-loc-display" id="pub-loc-display">Tu zona</div>
+            <div style="font-size:12px;color:#64748B">Tocá para cambiar la ciudad</div>
+          </div>
+          <span style="font-size:12px;color:#1B3A6B;font-weight:700">Cambiar →</span>
+        </div>
+      </div>
+      <div class="fgroup">
+        <label class="flabel">Foto del problema (opcional)</label>
+        <div class="photo-ph">
+          <div style="font-size:28px;margin-bottom:6px">📷</div>
+          <div style="font-size:13px;color:#64748B">Tocá para agregar una foto</div>
+        </div>
+      </div>
+      <button class="btn btn-blue" onclick="go('s-cliente-postulantes')">Publicar y buscar profesionales →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     SCREEN: POSTULANTES
+═══════════════════════════════════════════ -->
+<div class="screen" id="s-cliente-postulantes">
+  <div class="hdr">
+    <button class="hdr-back" onclick="go('s-cliente-publicar')">←</button>
+    <div>
+      <div class="hdr-title">Postulantes</div>
+      <div class="hdr-sub">3 profesionales disponibles</div>
+    </div>
+  </div>
+  <div class="scrollable" style="flex:1">
+    <div class="pad">
+      <div class="alert alert-yellow" style="display:flex;align-items:center;gap:10px;margin-bottom:14px">
+        <span style="font-size:18px">📋</span>
+        <div>
+          <div style="font-size:13px;font-weight:700;color:#92400E">Pérdida de agua en baño</div>
+          <div style="font-size:12px;color:#B45309">Plomería · Tu zona</div>
+        </div>
+      </div>
+
+      <!-- POSTULANTE 1 -->
+      <div class="card-active" onclick="go('s-cliente-perfil')">
+        <div class="row" style="margin-bottom:10px">
+          <div class="av av-md" style="background:#1B3A6B">RS</div>
+          <div style="flex:1">
+            <div class="row-sb">
+              <div style="font-size:16px;font-weight:800;color:#111827">Roberto Silva</div>
+              <span class="badge b-green">Hoy disponible</span>
+            </div>
+            <div style="font-size:13px;color:#64748B;margin-top:2px">🔧 Plomero · 8 años exp.</div>
+            <div class="row" style="gap:5px;margin-top:4px">
+              <span class="stars" style="font-size:13px">★★★★★</span>
+              <span style="font-size:13px;font-weight:800;color:#111827">4.9</span>
+              <span style="font-size:12px;color:#94A3B8">(47 trabajos)</span>
+            </div>
+          </div>
+        </div>
+        <div class="div"></div>
+        <div class="row-sb" style="margin-bottom:10px">
+          <div>
+            <div style="font-size:11px;color:#94A3B8;margin-bottom:2px">Rango histórico</div>
+            <div style="font-size:15px;font-weight:800;color:#059669">$6.000 – $22.000</div>
+          </div>
+          <div style="text-align:right">
+            <div style="font-size:11px;color:#94A3B8;margin-bottom:2px">Zona</div>
+            <div style="font-size:13px;color:#374151;font-weight:600">Zona Centro · Zona Norte</div>
+          </div>
+        </div>
+        <div style="background:#F8FAFC;border-radius:10px;padding:10px;font-size:13px;color:#374151;line-height:1.5;margin-bottom:10px">
+          <span style="font-weight:700">Su mensaje: </span>"Puedo ir mañana a primera hora. Suelen ser perdidas en el sifón, lo resuelvo en 1 hora."
+        </div>
+        <div style="text-align:center;font-size:13px;color:#1B3A6B;font-weight:700">Ver perfil e historial →</div>
+      </div>
+
+      <!-- POSTULANTE 2 -->
+      <div class="card-active" onclick="go('s-cliente-perfil')">
+        <div class="row" style="margin-bottom:10px">
+          <div class="av av-md" style="background:#7C3AED">MG</div>
+          <div style="flex:1">
+            <div class="row-sb">
+              <div style="font-size:16px;font-weight:800;color:#111827">Marcelo Gutiérrez</div>
+              <span class="badge b-orange">Esta tarde</span>
+            </div>
+            <div style="font-size:13px;color:#64748B;margin-top:2px">🔧 Plomero · 5 años exp.</div>
+            <div class="row" style="gap:5px;margin-top:4px">
+              <span class="stars" style="font-size:13px">★★★★</span><span class="star-dim" style="font-size:13px">★</span>
+              <span style="font-size:13px;font-weight:800;color:#111827">4.6</span>
+              <span style="font-size:12px;color:#94A3B8">(23 trabajos)</span>
+            </div>
+          </div>
+        </div>
+        <div class="div"></div>
+        <div class="row-sb">
+          <div>
+            <div style="font-size:11px;color:#94A3B8;margin-bottom:2px">Rango histórico</div>
+            <div style="font-size:15px;font-weight:800;color:#059669">$5.000 – $18.000</div>
+          </div>
+          <div style="text-align:right">
+            <div style="font-size:11px;color:#94A3B8;margin-bottom:2px">Zona</div>
+            <div style="font-size:13px;color:#374151;font-weight:600">Zona Centro · Zona Este</div>
+          </div>
+        </div>
+        <div style="text-align:center;margin-top:10px;font-size:13px;color:#1B3A6B;font-weight:700">Ver perfil e historial →</div>
+      </div>
+
+      <!-- POSTULANTE 3 -->
+      <div class="card-active" onclick="go('s-cliente-perfil')">
+        <div class="row" style="margin-bottom:10px">
+          <div class="av av-md" style="background:#DC2626">JR</div>
+          <div style="flex:1">
+            <div class="row-sb">
+              <div style="font-size:16px;font-weight:800;color:#111827">Jorge Rodríguez</div>
+              <span class="badge b-blue">Mañana</span>
+            </div>
+            <div style="font-size:13px;color:#64748B;margin-top:2px">🔧 Plomero · 12 años exp.</div>
+            <div class="row" style="gap:5px;margin-top:4px">
+              <span class="stars" style="font-size:13px">★★★★★</span>
+              <span style="font-size:13px;font-weight:800;color:#111827">4.8</span>
+              <span style="font-size:12px;color:#94A3B8">(91 trabajos)</span>
+            </div>
+          </div>
+        </div>
+        <div class="div"></div>
+        <div class="row-sb">
+          <div>
+            <div style="font-size:11px;color:#94A3B8;margin-bottom:2px">Rango histórico</div>
+            <div style="font-size:15px;font-weight:800;color:#059669">$8.000 – $35.000</div>
+          </div>
+          <div style="text-align:right">
+            <div style="font-size:11px;color:#94A3B8;margin-bottom:2px">Zona</div>
+            <div style="font-size:13px;color:#374151;font-weight:600">Toda la zona</div>
+          </div>
+        </div>
+        <div style="text-align:center;margin-top:10px;font-size:13px;color:#1B3A6B;font-weight:700">Ver perfil e historial →</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     SCREEN: PERFIL PRESTADOR
+═══════════════════════════════════════════ -->
+<div class="screen" id="s-cliente-perfil">
+  <div class="hdr">
+    <button class="hdr-back" onclick="go('s-cliente-postulantes')">←</button>
+    <div><div class="hdr-title">Perfil profesional</div></div>
+  </div>
+  <div class="scrollable" style="flex:1">
+    <!-- Profile hero -->
+    <div class="profile-hero">
+      <div class="row" style="gap:14px;margin-bottom:14px">
+        <div class="av av-lg" style="background:#1B3A6B">RS</div>
+        <div style="flex:1">
+          <div style="font-size:21px;font-weight:900;color:#111827">Roberto Silva</div>
+          <div style="font-size:13px;color:#64748B;margin-bottom:6px">Plomero matriculado</div>
+          <div class="row" style="gap:6px">
+            <span class="stars" style="font-size:15px">★★★★★</span>
+            <span style="font-size:16px;font-weight:800;color:#111827">4.9</span>
+            <span style="font-size:12px;color:#94A3B8">· 47 trabajos</span>
+          </div>
+        </div>
+      </div>
+      <div class="profile-stats">
+        <div class="ps-box"><div class="ps-num" style="color:#1B3A6B">47</div><div style="font-size:11px;color:#64748B">Trabajos</div></div>
+        <div class="ps-box"><div class="ps-num" style="color:#059669">4.9</div><div style="font-size:11px;color:#64748B">Calificación</div></div>
+        <div class="ps-box"><div class="ps-num" style="color:#B45309">8</div><div style="font-size:11px;color:#64748B">Años exp.</div></div>
+      </div>
+      <div style="font-size:13px;color:#374151;line-height:1.55;margin-bottom:12px">Plomero con 8 años de experiencia en la zona. Especializado en reparación de pérdidas, instalaciones sanitarias y destapaciones. Garantía en mano de obra.</div>
+      <div style="margin-bottom:12px">
+        <span class="chip chip-sel">⚡ Rapidez</span>
+        <span class="chip chip-sel">✅ Puntual</span>
+        <span class="chip chip-sel">🛠 Herramientas propias</span>
+        <span class="chip chip-sel">📋 Presupuesto previo</span>
+      </div>
+      <div style="font-size:14px;font-weight:800;color:#059669">💰 Rango histórico: $6.000 – $22.000</div>
+      <div style="font-size:12px;color:#94A3B8;margin-top:2px">Precio promedio por trabajo: $11.400</div>
+    </div>
+
+    <div class="pad">
+      <div class="stitle" style="margin-top:4px">Historial de trabajos registrados</div>
+
+      <!-- HISTORIAL 1 -->
+      <div class="hitem">
+        <div class="row-sb" style="margin-bottom:6px">
+          <div>
+            <div style="font-size:14px;font-weight:800;color:#111827">Destapación de cañería</div>
+            <div style="font-size:12px;color:#94A3B8">Zona Norte · 3 jun 2025</div>
+          </div>
+          <span class="stars" style="font-size:14px">★★★★★</span>
+        </div>
+        <div style="background:#F8FAFC;border-radius:10px;padding:10px;font-size:13px;color:#374151;line-height:1.55;margin-bottom:10px">
+          <strong>Procedimiento:</strong> Destapación manual con sonda eléctrica de cañería de cocina. Se detectó acumulación de grasa a 2,5m. Se lavó con agua caliente y verificó drenaje correcto.
+        </div>
+        <div style="display:flex;gap:8px;margin-bottom:8px">
+          <div class="pbox pbox-blue" style="flex:1"><div style="font-size:11px;color:#64748B">Duración</div><div style="font-size:15px;font-weight:800;color:#1B3A6B">1,5 hs</div></div>
+          <div class="pbox" style="flex:1"><div style="font-size:11px;color:#64748B">Cobrado</div><div style="font-size:15px;font-weight:800;color:#059669">$9.000</div></div>
+        </div>
+        <div style="font-size:12px;color:#94A3B8;font-style:italic">"Llegó puntual, resolvió rápido y dejó todo limpio." — Ana T.</div>
+      </div>
+
+      <!-- HISTORIAL 2 -->
+      <div class="hitem">
+        <div class="row-sb" style="margin-bottom:6px">
+          <div>
+            <div style="font-size:14px;font-weight:800;color:#111827">Cambio de canilla y válvulas</div>
+            <div style="font-size:12px;color:#94A3B8">Zona Centro · 18 may 2025</div>
+          </div>
+          <span class="stars" style="font-size:14px">★★★★★</span>
+        </div>
+        <div style="background:#F8FAFC;border-radius:10px;padding:10px;font-size:13px;color:#374151;line-height:1.55;margin-bottom:10px">
+          <strong>Procedimiento:</strong> Se reemplazaron 2 canillas de cocina y 3 válvulas de paso en baño principal. El cliente proveyó materiales. Se verificó presión y ausencia de pérdidas.
+        </div>
+        <div style="display:flex;gap:8px;margin-bottom:8px">
+          <div class="pbox pbox-blue" style="flex:1"><div style="font-size:11px;color:#64748B">Duración</div><div style="font-size:15px;font-weight:800;color:#1B3A6B">2 hs</div></div>
+          <div class="pbox" style="flex:1"><div style="font-size:11px;color:#64748B">Cobrado</div><div style="font-size:15px;font-weight:800;color:#059669">$14.000</div></div>
+        </div>
+        <div style="font-size:12px;color:#94A3B8;font-style:italic">"Muy prolijo y conocedor. El precio fue justo." — Sergio B.</div>
+      </div>
+
+      <!-- HISTORIAL 3 -->
+      <div class="hitem">
+        <div class="row-sb" style="margin-bottom:6px">
+          <div>
+            <div style="font-size:14px;font-weight:800;color:#111827">Instalación de termotanque</div>
+            <div style="font-size:12px;color:#94A3B8">Zona Sur · 2 abr 2025</div>
+          </div>
+          <span class="stars" style="font-size:14px">★★★★★</span>
+        </div>
+        <div style="background:#F8FAFC;border-radius:10px;padding:10px;font-size:13px;color:#374151;line-height:1.55;margin-bottom:10px">
+          <strong>Procedimiento:</strong> Desinstalación de termotanque viejo de 50L, adecuación de cañerías y conexión de termotanque nuevo de 60L. Instalación de válvula de seguridad y prueba de estanqueidad.
+        </div>
+        <div style="display:flex;gap:8px;margin-bottom:8px">
+          <div class="pbox pbox-blue" style="flex:1"><div style="font-size:11px;color:#64748B">Duración</div><div style="font-size:15px;font-weight:800;color:#1B3A6B">3,5 hs</div></div>
+          <div class="pbox" style="flex:1"><div style="font-size:11px;color:#64748B">Cobrado</div><div style="font-size:15px;font-weight:800;color:#059669">$22.000</div></div>
+        </div>
+        <div style="font-size:12px;color:#94A3B8;font-style:italic">"Excelente trabajo, muy profesional y ordenado." — Patricia M.</div>
+      </div>
+
+      <div style="padding-bottom:8px">
+        <button class="btn btn-blue" style="margin-bottom:10px" onclick="go('s-cliente-chat')">Contratar a Roberto →</button>
+        <button class="btn btn-light" onclick="go('s-cliente-postulantes')">Ver otros postulantes</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     SCREEN: CHAT CLIENTE
+═══════════════════════════════════════════ -->
+<div class="screen" id="s-cliente-chat" style="background:#F1F5F9">
+  <div class="hdr">
+    <button class="hdr-back" onclick="go('s-cliente-perfil')">←</button>
+    <div class="row" style="gap:10px;flex:1">
+      <div class="av av-sm" style="background:#1B3A6B">RS</div>
+      <div>
+        <div class="hdr-title" style="font-size:15px">Roberto Silva</div>
+        <div class="hdr-sub">🟢 En línea</div>
+      </div>
+    </div>
+  </div>
+  <div class="chat-area" id="chat-cli">
+    <div style="text-align:center;font-size:11px;color:#94A3B8;margin:4px 0">Hoy · 10:30</div>
+    <div class="bubble b-in">Hola Lucía, vi tu publicación sobre la pérdida en el baño. Puedo ir mañana a las 9hs. ¿Te viene bien?<div class="btime">10:31</div></div>
+    <div class="bubble b-out">Sí, perfecto Roberto. ¿Me podés dar una idea del precio antes de que vengas?<div class="btime">10:35</div></div>
+    <div class="bubble b-in">Depende de dónde esté la pérdida. Por lo que describiste (sifón del lavatorio) suele ser $8.000–$10.000 mano de obra. Si hay que cambiar material lo consultamos antes.<div class="btime">10:38</div></div>
+    <div class="bubble b-out">Perfecto. ¿Emitís recibo?<div class="btime">10:40</div></div>
+    <div class="bubble b-in">Sí, emito recibo. ¿Quedamos para mañana a las 9?<div class="btime">10:42</div></div>
+    <div class="bubble b-out">Dale, mañana a las 9. Te mando la dirección exacta ahora.<div class="btime">10:44</div></div>
+    <div class="bubble b-in">Perfecto, anotado. Hasta mañana! 👍<div class="btime">10:44</div></div>
+  </div>
+  <div class="chat-bar">
+    <input class="chat-in" id="in-cli" placeholder="Escribí un mensaje..." onkeypress="if(event.key==='Enter')sendMsg('cli')">
+    <button class="chat-send" onclick="sendMsg('cli')">➤</button>
+  </div>
+  <div style="padding:12px 16px;background:#fff;border-top:1px solid #E2E8F0">
+    <button class="btn btn-green" onclick="go('s-cliente-pago')">✓ Trabajo finalizado · Ver pago</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     SCREEN: PAGO DEL SERVICIO (CLIENTE)
+═══════════════════════════════════════════ -->
+<div class="screen" id="s-cliente-pago">
+  <div class="hdr">
+    <button class="hdr-back" onclick="go('s-cliente-chat')">←</button>
+    <div><div class="hdr-title">Pagar servicio</div></div>
+  </div>
+  <div class="scrollable" style="flex:1">
+    <div class="pad" style="padding-bottom:32px">
+
+      <!-- ESTADO 1: RESUMEN + BOTÓN DE PAGO -->
+      <div id="pago-step-resumen">
+        <div class="card" style="text-align:center;padding:20px;margin-bottom:16px">
+          <div class="av av-lg" style="background:#1B3A6B;margin:0 auto 10px">RS</div>
+          <div style="font-size:17px;font-weight:800;color:#111827">Roberto Silva</div>
+          <div style="font-size:13px;color:#64748B">Plomero · Pérdida de agua en baño</div>
+          <div style="font-size:12px;color:#94A3B8;margin-top:4px">Hoy, 11:40</div>
+        </div>
+
+        <div class="stitle">Detalle del trabajo realizado</div>
+        <div class="card">
+          <label class="flabel" style="margin-bottom:6px">🔧 Qué se hizo</label>
+          <div style="font-size:13px;color:#374151;line-height:1.55;margin-bottom:14px">"Reparación de pérdida en sifón del lavatorio. Cambio de empaquetadura y sellado con teflón. Prueba de funcionamiento sin pérdidas."</div>
+          <label class="flabel" style="margin-bottom:6px">📦 Insumos utilizados</label>
+          <div style="font-size:13px;color:#374151;line-height:1.55;margin-bottom:14px">Empaquetadura de goma, cinta de teflón</div>
+          <div class="div"></div>
+          <div class="row-sb" style="margin-top:10px">
+            <span style="font-size:12px;color:#94A3B8">Horas trabajadas</span>
+            <span style="font-size:15px;font-weight:800;color:#1B3A6B">1 hs</span>
+          </div>
+        </div>
+
+        <div style="background:linear-gradient(135deg,#1B3A6B,#2D5A9B);border-radius:16px;padding:20px;text-align:center;color:#fff;margin:16px 0">
+          <div style="font-size:12px;opacity:.75;text-transform:uppercase;letter-spacing:.05em;font-weight:700">Total a pagar</div>
+          <div style="font-size:36px;font-weight:900;margin-top:4px">$9.500</div>
+        </div>
+
+        <button class="btn" style="background:#009EE3;color:#fff;display:flex;align-items:center;justify-content:center;gap:10px" onclick="payWithMP()">
+          <span style="font-size:18px">💳</span> Pagar con Mercado Pago
+        </button>
+        <div style="font-size:11px;color:#94A3B8;text-align:center;margin-top:10px">Pago seguro · Se acredita en el historial verificado del prestador</div>
+      </div>
+
+      <!-- ESTADO 2: PROCESANDO -->
+      <div id="pago-step-procesando" style="display:none;text-align:center;padding:70px 20px">
+        <div class="mp-spinner"></div>
+        <div style="font-size:15px;font-weight:700;color:#111827;margin-top:20px">Procesando pago...</div>
+        <div style="font-size:12px;color:#64748B;margin-top:4px">No cierres la aplicación</div>
+      </div>
+
+      <!-- ESTADO 3: ÉXITO -->
+      <div id="pago-step-exito" style="display:none;text-align:center;padding:20px 0">
+        <div class="success-ico" style="background:#E0F7FF;margin:10px auto 18px">✅</div>
+        <div style="font-size:20px;font-weight:900;color:#111827;margin-bottom:6px">Pago realizado con éxito</div>
+        <div style="font-size:13px;color:#64748B;line-height:1.6;margin-bottom:20px">El trabajo de Roberto quedó registrado en su historial verificado con el precio cobrado.</div>
+        <div class="alert alert-green" style="text-align:left;margin-bottom:20px">
+          <div class="row-sb"><span style="font-size:13px;color:#047857">Pagado con</span><span style="font-size:13px;font-weight:800;color:#009EE3">Mercado Pago</span></div>
+          <div class="row-sb" style="margin-top:6px"><span style="font-size:13px;color:#047857">Monto</span><span style="font-size:15px;font-weight:900;color:#059669">$9.500</span></div>
+        </div>
+        <button class="btn btn-blue" onclick="go('s-cliente-calificar')">Continuar a calificar →</button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     SCREEN: CALIFICAR
+═══════════════════════════════════════════ -->
+<div class="screen" id="s-cliente-calificar">
+  <div class="hdr">
+    <button class="hdr-back" onclick="go('s-cliente-pago')">←</button>
+    <div><div class="hdr-title">Calificar trabajo</div></div>
+  </div>
+  <div class="scrollable" style="flex:1">
+    <div class="pad" style="padding-bottom:32px">
+      <div class="card" style="text-align:center;padding:24px">
+        <div class="av av-lg" style="background:#1B3A6B;margin:0 auto 12px">RS</div>
+        <div style="font-size:18px;font-weight:800;color:#111827;margin-bottom:3px">Roberto Silva</div>
+        <div style="font-size:13px;color:#64748B;margin-bottom:20px">Pérdida de agua en baño · Tu zona</div>
+        <div style="font-size:15px;font-weight:700;color:#111827;margin-bottom:14px">¿Cómo calificás el trabajo?</div>
+        <div class="star-row" id="stars">
+          <span class="sr-star on" onclick="setStars(1)">★</span>
+          <span class="sr-star on" onclick="setStars(2)">★</span>
+          <span class="sr-star on" onclick="setStars(3)">★</span>
+          <span class="sr-star on" onclick="setStars(4)">★</span>
+          <span class="sr-star on" onclick="setStars(5)">★</span>
+        </div>
+        <div id="rlabel" style="font-size:15px;color:#059669;font-weight:700;margin-top:12px">Excelente ⭐</div>
+      </div>
+
+      <div class="fgroup">
+        <label class="flabel">¿Qué aspectos destacás?</label>
+        <div>
+          <span class="chip" onclick="toggleChip(this)">⏰ Puntual</span>
+          <span class="chip chip-sel" onclick="toggleChip(this)">✅ Resolvió el problema</span>
+          <span class="chip" onclick="toggleChip(this)">💬 Buena comunicación</span>
+          <span class="chip chip-sel" onclick="toggleChip(this)">🧹 Dejó todo limpio</span>
+          <span class="chip" onclick="toggleChip(this)">💰 Precio justo</span>
+          <span class="chip" onclick="toggleChip(this)">🔄 Lo contrataría de nuevo</span>
+        </div>
+      </div>
+
+      <div class="fgroup">
+        <label class="flabel">Comentario (opcional)</label>
+        <textarea class="finput" placeholder="Contá tu experiencia...">Roberto fue muy puntual y resolvió el problema rápidamente. Explicó todo lo que hizo y cobró justo. Lo volvería a contratar sin dudas.</textarea>
+      </div>
+
+      <button class="btn btn-blue" onclick="go('s-cliente-listo')">Enviar calificación</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     SCREEN: CALIFICADO OK
+═══════════════════════════════════════════ -->
+<div class="screen" id="s-cliente-listo">
+  <div class="hdr" style="background:#059669">
+    <div style="width:34px"></div>
+    <div style="text-align:center;flex:1"><div class="hdr-title">¡Listo!</div></div>
+    <div style="width:34px"></div>
+  </div>
+  <div class="success-wrap">
+    <div class="success-ico">⭐</div>
+    <div style="font-size:22px;font-weight:900;color:#111827;margin-bottom:8px">¡Calificación enviada!</div>
+    <div style="font-size:14px;color:#64748B;line-height:1.6;margin-bottom:28px">Tu reseña ayuda a Roberto a construir su reputación y a otros clientes a tomar mejores decisiones. El trabajo quedó registrado en su historial verificado.</div>
+    <div style="background:#F8FAFC;border-radius:14px;padding:16px;width:100%;margin-bottom:24px">
+      <div class="row-sb" style="margin-bottom:8px"><span style="font-size:13px;color:#64748B">Trabajo</span><span style="font-size:13px;font-weight:700">Pérdida en baño</span></div>
+      <div class="row-sb" style="margin-bottom:8px"><span style="font-size:13px;color:#64748B">Profesional</span><span style="font-size:13px;font-weight:700">Roberto Silva</span></div>
+      <div class="row-sb" style="margin-bottom:8px"><span style="font-size:13px;color:#64748B">Precio final</span><span style="font-size:14px;font-weight:800;color:#059669">$9.500</span></div>
+      <div class="row-sb"><span style="font-size:13px;color:#64748B">Tu calificación</span><span class="stars">★★★★★</span></div>
+    </div>
+    <button class="btn btn-blue" onclick="go('s-cliente-home')">Volver al inicio</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     SCREEN: PRESTADOR HOME
+═══════════════════════════════════════════ -->
+<div class="screen" id="s-prest-home">
+  <div class="hdr">
+    <button class="hdr-back" onclick="go('s-home')">←</button>
+    <div style="flex:1">
+      <div class="hdr-title">LABURO</div>
+      <div class="hdr-sub">Hola, Carlos 👷</div>
+    </div>
+    <div style="background:rgba(255,255,255,.15);border-radius:8px;padding:5px 10px;font-size:12px;font-weight:700">🟢 Activo</div>
+  </div>
+  <!-- Stats bar -->
+  <div style="background:#1B3A6B;padding:0 16px 16px;display:flex;gap:10px;flex-shrink:0">
+    <div class="stat-pill"><div class="sp-num">4.8⭐</div><div class="sp-lbl">Calificación</div></div>
+    <div class="stat-pill"><div class="sp-num">34</div><div class="sp-lbl">Trabajos</div></div>
+    <div class="stat-pill"><div class="sp-num">$12k</div><div class="sp-lbl">Prom/trabajo</div></div>
+  </div>
+  <!-- LOCATION BAR -->
+  <div class="loc-bar">
+    <span style="font-size:15px">📍</span>
+    <span class="loc-bar-text user-loc-display">Tu zona</span>
+    <button class="loc-bar-btn" onclick="openLocPicker()">Cambiar →</button>
+  </div>
+  <div class="scrollable" style="flex:1">
+    <div class="pad">
+
+      <!-- TRABAJOS DISPONIBLES -->
+      <div class="stitle" style="margin-top:4px">Trabajos disponibles cerca tuyo</div>
+
+      <div class="job-card" onclick="go('s-prest-detalle')">
+        <div class="row-sb" style="margin-bottom:8px">
+          <span class="badge b-blue">⚡ Electricidad</span>
+          <span style="font-size:12px;color:#94A3B8">Hace 15 min</span>
+        </div>
+        <div style="font-size:15px;font-weight:800;color:#111827;margin-bottom:7px;line-height:1.3">Instalación de toma trifásica para horno eléctrico</div>
+        <div class="irow"><span>📍</span><span>Tu zona · <strong>1,2 km</strong> de vos</span></div>
+        <div class="irow"><span>🕐</span><span>Urgencia: Normal</span></div>
+        <div class="div"></div>
+        <div class="row-sb">
+          <div class="row" style="gap:6px">
+            <div class="av av-sm" style="background:#64748B">LG</div>
+            <span style="font-size:13px;color:#374151">Lucía García</span>
+          </div>
+          <span style="font-size:12px;color:#1B3A6B;font-weight:700">Ver trabajo →</span>
+        </div>
+      </div>
+
+      <div class="job-card" onclick="go('s-prest-detalle')">
+        <div class="row-sb" style="margin-bottom:8px">
+          <span class="badge b-red">🚨 URGENTE</span>
+          <span style="font-size:12px;color:#94A3B8">Hace 1 hora</span>
+        </div>
+        <div style="font-size:15px;font-weight:800;color:#111827;margin-bottom:7px;line-height:1.3">Corte de luz en depto, no funciona la mitad del tablero</div>
+        <div class="irow"><span>📍</span><span>Zona Norte · 2,8 km</span></div>
+        <div class="irow"><span>🕐</span><span>Urgencia: <strong style="color:#DC2626">Urgente (hoy)</strong></span></div>
+        <div class="div"></div>
+        <div class="row-sb">
+          <div class="row" style="gap:6px">
+            <div class="av av-sm" style="background:#7C3AED">MR</div>
+            <span style="font-size:13px;color:#374151">Martín Ruiz</span>
+          </div>
+          <span style="font-size:12px;color:#DC2626;font-weight:700">Ver urgente →</span>
+        </div>
+      </div>
+
+      <div class="job-card" onclick="go('s-prest-detalle')">
+        <div class="row-sb" style="margin-bottom:8px">
+          <span class="badge b-blue">⚡ Electricidad</span>
+          <span style="font-size:12px;color:#94A3B8">Hace 3 horas</span>
+        </div>
+        <div style="font-size:15px;font-weight:800;color:#111827;margin-bottom:7px;line-height:1.3">Reemplazar luminarias por LED en local (8 artefactos)</div>
+        <div class="irow"><span>📍</span><span>Zona Sur · 4,5 km</span></div>
+        <div class="irow"><span>🕐</span><span>Urgencia: Flexible</span></div>
+        <div class="div"></div>
+        <div class="row-sb">
+          <div class="row" style="gap:6px">
+            <div class="av av-sm" style="background:#059669">AP</div>
+            <span style="font-size:13px;color:#374151">Ana Pereyra</span>
+          </div>
+          <span style="font-size:12px;color:#1B3A6B;font-weight:700">Ver trabajo →</span>
+        </div>
+      </div>
+
+      <!-- ======= MERCADO DE PRECIOS EN VIVO ======= -->
+      <div style="height:12px"></div>
+      <div class="market-hdr">
+        <div class="row-sb" style="margin-bottom:6px">
+          <div>
+            <div style="font-size:15px;font-weight:900;color:#fff">Inteligencia de mercado</div>
+            <div style="font-size:12px;color:rgba(255,255,255,.65);margin-top:2px">📍 <span class="user-loc-display">Tu zona</span></div>
+          </div>
+          <div class="live-badge"><span class="live-dot"></span>EN VIVO</div>
+        </div>
+        <div style="font-size:12px;color:rgba(255,255,255,.6);line-height:1.5;margin-bottom:12px">Lo que se está cobrando en tu zona. Calibrá tus precios y ganá más trabajos.</div>
+        <button onclick="go('s-buscador')" style="width:100%;background:#F2B900;color:#1B3A6B;border:none;border-radius:10px;padding:11px;font-size:13px;font-weight:800;cursor:pointer">🔍 Buscar un trabajo específico en todo el país</button>
+      </div>
+
+      <!-- FEED PRESTADOR 1 -->
+      <div class="feed-card">
+        <div class="feed-trade">
+          <span style="font-size:16px">⚡</span>
+          <span class="feed-trade-label">Electricidad</span>
+          <span style="flex:1"></span>
+          <span class="feed-time">Hace 8 min · Zona Centro</span>
+        </div>
+        <div class="feed-title">Cambio de termomagnética 20A</div>
+        <div class="feed-proc">"Reemplazo de térmica en tablero seccional, revisión de circuito y prueba de carga."</div>
+        <div class="feed-footer">
+          <div class="feed-stat">
+            <div class="feed-stat-val" style="color:#1B3A6B">1 hs</div>
+            <div class="feed-stat-lbl">DURACIÓN</div>
+          </div>
+          <div class="feed-divider"></div>
+          <div class="feed-stat">
+            <div class="feed-stat-val" style="color:#059669">$8.500</div>
+            <div class="feed-stat-lbl">COBRADO</div>
+          </div>
+          <div class="feed-divider"></div>
+          <div class="feed-stat">
+            <div class="feed-stat-val" style="color:#B45309;font-size:13px;font-weight:800">$8.500/hs</div>
+            <div class="feed-stat-lbl">TARIFA/HS</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- FEED PRESTADOR 2 -->
+      <div class="feed-card">
+        <div class="feed-trade">
+          <span style="font-size:16px">⚡</span>
+          <span class="feed-trade-label">Electricidad</span>
+          <span style="flex:1"></span>
+          <span class="feed-time">Hace 1h · Zona Sur</span>
+        </div>
+        <div class="feed-title">Instalación 3 ventiladores de techo</div>
+        <div class="feed-proc">"Cajas octogonales nuevas, cableado y conexión. Puesta a tierra verificada."</div>
+        <div class="feed-footer">
+          <div class="feed-stat">
+            <div class="feed-stat-val" style="color:#1B3A6B">3 hs</div>
+            <div class="feed-stat-lbl">DURACIÓN</div>
+          </div>
+          <div class="feed-divider"></div>
+          <div class="feed-stat">
+            <div class="feed-stat-val" style="color:#059669">$24.000</div>
+            <div class="feed-stat-lbl">COBRADO</div>
+          </div>
+          <div class="feed-divider"></div>
+          <div class="feed-stat">
+            <div class="feed-stat-val" style="color:#B45309;font-size:13px;font-weight:800">$8.000/hs</div>
+            <div class="feed-stat-lbl">TARIFA/HS</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- FEED PRESTADOR 3 -->
+      <div class="feed-card">
+        <div class="feed-trade">
+          <span style="font-size:16px">❄️</span>
+          <span class="feed-trade-label">Aire Acondicionado</span>
+          <span style="flex:1"></span>
+          <span class="feed-time">Hace 3h · Zona Norte</span>
+        </div>
+        <div class="feed-title">Instalación split 3000 frigorías</div>
+        <div class="feed-proc">"Instalación split nuevo, cañería de cobre, desagüe y prueba. Carga de gas incluida."</div>
+        <div class="feed-footer">
+          <div class="feed-stat">
+            <div class="feed-stat-val" style="color:#1B3A6B">2,5 hs</div>
+            <div class="feed-stat-lbl">DURACIÓN</div>
+          </div>
+          <div class="feed-divider"></div>
+          <div class="feed-stat">
+            <div class="feed-stat-val" style="color:#059669">$32.000</div>
+            <div class="feed-stat-lbl">COBRADO</div>
+          </div>
+          <div class="feed-divider"></div>
+          <div class="feed-stat">
+            <div class="feed-stat-val" style="color:#B45309;font-size:13px;font-weight:800">$12.800/hs</div>
+            <div class="feed-stat-lbl">TARIFA/HS</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RESUMEN BENCHMARKS -->
+      <div style="background:#FFFBEB;border:1px solid #FDE68A;border-radius:14px;padding:14px;margin-bottom:8px">
+        <div style="font-size:12px;font-weight:800;color:#92400E;margin-bottom:10px;text-transform:uppercase;letter-spacing:.05em">📊 Benchmarks del día · Tu zona</div>
+        <div class="row-sb" style="margin-bottom:7px"><span style="font-size:13px;color:#374151">⚡ Electricista</span><span style="font-size:14px;font-weight:800;color:#B45309">$7.000–$10.000/hs</span></div>
+        <div class="row-sb" style="margin-bottom:7px"><span style="font-size:13px;color:#374151">🚿 Plomero</span><span style="font-size:14px;font-weight:800;color:#B45309">$6.500–$9.000/hs</span></div>
+        <div class="row-sb" style="margin-bottom:7px"><span style="font-size:13px;color:#374151">🔥 Gasista</span><span style="font-size:14px;font-weight:800;color:#B45309">$8.000–$11.000/hs</span></div>
+        <div class="row-sb"><span style="font-size:13px;color:#374151">❄️ Técnico A/C</span><span style="font-size:14px;font-weight:800;color:#B45309">$10.000–$14.000/hs</span></div>
+      </div>
+      <!-- /feed -->
+
+    </div>
+  </div>
+  <div class="tabbar">
+    <div class="tab on"><span class="tab-ic">💼</span>Trabajos</div>
+    <div class="tab" onclick="go('s-buscador')"><span class="tab-ic">🔍</span>Buscar</div>
+    <div class="tab" onclick="go('s-prest-chat')">
+      <span class="tab-ic"><span class="notif-wrap">💬<span class="ndot"></span></span></span>
+      Mensajes
+    </div>
+    <div class="tab" onclick="go('s-prest-historial')"><span class="tab-ic">📋</span>Historial</div>
+    <div class="tab" onclick="toast('👷 Perfil disponible próximamente')"><span class="tab-ic">👷</span>Perfil</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     SCREEN: PRESTADOR DETALLE TRABAJO
+═══════════════════════════════════════════ -->
+<div class="screen" id="s-prest-detalle">
+  <div class="hdr">
+    <button class="hdr-back" onclick="go('s-prest-home')">←</button>
+    <div><div class="hdr-title">Detalle del trabajo</div></div>
+  </div>
+  <div class="scrollable" style="flex:1">
+    <div class="pad" style="padding-bottom:32px">
+      <div class="alert alert-blue" style="margin-bottom:14px">
+        <span class="badge b-blue" style="margin-bottom:8px;display:inline-block">⚡ Electricidad</span>
+        <div style="font-size:17px;font-weight:800;color:#111827;margin-bottom:8px;line-height:1.3">Instalación de toma trifásica para horno eléctrico</div>
+        <div class="irow"><span>📍</span><span style="font-weight:600">Tu zona</span></div>
+        <div class="irow"><span>🕐</span><span>Normal · Publicado hace 15 min</span></div>
+        <div class="irow"><span>👤</span><span>Lucía García · 2 trabajos anteriores en la app</span></div>
+      </div>
+
+      <div class="card">
+        <div class="stitle">Descripción del cliente</div>
+        <p style="font-size:14px;color:#374151;line-height:1.6">"Compré un horno eléctrico trifásico para mi local de pastelería. Necesito instalar una toma trifásica nueva. El tablero está cerca. No sé si hay trifásica disponible en el edificio, eso lo evalúa el electricista."</p>
+      </div>
+
+      <div class="card">
+        <div class="stitle">Precios de referencia (LABURO)</div>
+        <div style="font-size:12px;color:#64748B;margin-bottom:10px">Basado en 6 trabajos similares registrados</div>
+        <div style="background:#F8FAFC;border-radius:10px;padding:12px">
+          <div class="row-sb" style="margin-bottom:6px"><span style="font-size:13px;color:#374151">Mínimo registrado</span><span style="font-size:14px;font-weight:800;color:#374151">$12.000</span></div>
+          <div class="row-sb" style="margin-bottom:6px"><span style="font-size:13px;color:#1B3A6B;font-weight:700">Promedio ← referencia</span><span style="font-size:14px;font-weight:800;color:#1B3A6B">$18.500</span></div>
+          <div class="row-sb"><span style="font-size:13px;color:#374151">Máximo registrado</span><span style="font-size:14px;font-weight:800;color:#374151">$28.000</span></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="stitle">Otros postulantes</div>
+        <div class="row" style="gap:6px">
+          <div class="av av-sm" style="background:#DC2626">PR</div>
+          <div class="av av-sm" style="background:#7C3AED">AG</div>
+          <span style="font-size:13px;color:#64748B">2 postulantes hasta ahora</span>
+        </div>
+      </div>
+
+      <div class="fgroup">
+        <label class="flabel">Tu mensaje al cliente</label>
+        <textarea class="finput" placeholder="Presentate y contá cómo resolverías el trabajo...">Hola Lucía, soy electricista matriculado con 6 años de experiencia en instalaciones trifásicas. Puedo ir a revisar el tablero y hacer la instalación. ¿Cuándo te queda bien?</textarea>
+      </div>
+      <div class="fgroup">
+        <label class="flabel">Precio estimado (referencia, no vinculante)</label>
+        <div style="position:relative">
+          <span style="position:absolute;left:14px;top:50%;transform:translateY(-50%);color:#64748B;font-weight:700">$</span>
+          <input type="text" class="finput" style="padding-left:26px" value="18.000">
+        </div>
+        <div style="font-size:12px;color:#94A3B8;margin-top:4px">El precio final se acuerda por chat</div>
+      </div>
+      <button class="btn btn-blue" onclick="postular()">Postularme a este trabajo →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     SCREEN: CHAT PRESTADOR
+═══════════════════════════════════════════ -->
+<div class="screen" id="s-prest-chat" style="background:#F1F5F9">
+  <div class="hdr">
+    <button class="hdr-back" onclick="go('s-prest-home')">←</button>
+    <div class="row" style="gap:10px;flex:1">
+      <div class="av av-sm" style="background:#64748B">LG</div>
+      <div>
+        <div class="hdr-title" style="font-size:15px">Lucía García</div>
+        <div class="hdr-sub">Toma trifásica · Tu zona</div>
+      </div>
+    </div>
+  </div>
+  <div class="chat-area" id="chat-prest">
+    <div style="text-align:center;font-size:11px;color:#94A3B8;margin:4px 0">Hoy · 11:00</div>
+    <div class="bubble b-out">Hola Lucía, soy electricista matriculado con 6 años de experiencia en instalaciones trifásicas. Puedo ir a revisar el tablero y hacer la instalación.<div class="btime">11:01</div></div>
+    <div class="bubble b-in">Hola Carlos! Gracias. ¿Podés ir esta semana?<div class="btime">11:15</div></div>
+    <div class="bubble b-out">Sí, puedo el jueves a las 10. ¿Hay trifásico en el tablero actual?<div class="btime">11:16</div></div>
+    <div class="bubble b-in">No sé, eso lo dejo a tu criterio. Creo que tiene tablero 3x15A.<div class="btime">11:20</div></div>
+    <div class="bubble b-out">Entiendo. Habría que ver si el edificio tiene trifásico disponible desde el medidor. Lo evaluamos cuando vaya sin costo extra de visita.<div class="btime">11:21</div></div>
+    <div class="bubble b-in">Perfecto. ¿Acordamos $18.000 de mano de obra + materiales si hay que cambiar algo?<div class="btime">11:25</div></div>
+    <div class="bubble b-out">Cerramos en $18.000 m.o. Hasta el jueves! ✅<div class="btime">11:26</div></div>
+  </div>
+  <div class="chat-bar">
+    <input class="chat-in" id="in-prest" placeholder="Escribí un mensaje..." onkeypress="if(event.key==='Enter')sendMsg('prest')">
+    <button class="chat-send" onclick="sendMsg('prest')">➤</button>
+  </div>
+  <div style="padding:12px 16px;background:#fff;border-top:1px solid #E2E8F0">
+    <button class="btn btn-green" onclick="go('s-prest-cierre')">✓ Cerrar trabajo · Cargar datos</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     SCREEN: CIERRE DE TRABAJO
+═══════════════════════════════════════════ -->
+<div class="screen" id="s-prest-cierre">
+  <div class="hdr">
+    <button class="hdr-back" onclick="go('s-prest-chat')">←</button>
+    <div>
+      <div class="hdr-title">Cerrar trabajo</div>
+      <div class="hdr-sub">Cargá los detalles para tu historial</div>
+    </div>
+  </div>
+  <div class="scrollable" style="flex:1">
+    <div class="pad" style="padding-bottom:32px">
+      <div class="alert alert-yellow">
+        <div style="font-size:13px;font-weight:700;color:#92400E;margin-bottom:4px">ℹ️ ¿Por qué registrar los detalles?</div>
+        <div style="font-size:12px;color:#B45309;line-height:1.5">Cada trabajo registrado construye tu reputación. Los futuros clientes verán el procedimiento, las horas y el precio que cobraste. Es tu historial verificado.</div>
+      </div>
+
+      <div class="fgroup">
+        <label class="flabel">Trabajo realizado</label>
+        <div style="background:#F8FAFC;border-radius:12px;padding:12px;border:1px solid #E2E8F0">
+          <div style="font-size:14px;font-weight:700;color:#111827">Instalación toma trifásica</div>
+          <div style="font-size:12px;color:#64748B;margin-top:2px">Cliente: Lucía García · Tu zona</div>
+        </div>
+      </div>
+
+      <div class="fgroup">
+        <label class="flabel">Procedimiento realizado</label>
+        <textarea class="finput" style="height:100px" placeholder="Describí paso a paso qué hiciste...">Se verificó que el tablero trifásico del edificio tenía capacidad disponible. Se tiró cable 4x4mm desde tablero hasta posición del horno (4m), se instaló toma trifásica de 32A empotrada y conectó el horno. Prueba final exitosa al 100%.</textarea>
+      </div>
+
+      <div class="fgrid2">
+        <div class="fgroup">
+          <label class="flabel">Horas trabajadas</label>
+          <input type="number" class="finput" value="2.5" step="0.5" min="0.5">
+        </div>
+        <div class="fgroup">
+          <label class="flabel">Precio cobrado</label>
+          <div style="position:relative">
+            <span style="position:absolute;left:12px;top:50%;transform:translateY(-50%);color:#64748B;font-weight:700;font-size:13px">$</span>
+            <input type="number" class="finput" style="padding-left:24px" value="18000" step="500">
+          </div>
+        </div>
+      </div>
+
+      <div class="fgroup">
+        <label class="flabel">Detalle de materiales</label>
+        <input type="text" class="finput" placeholder="Ej: cable 4x4mm, toma trifásica..." value="Cable 4x4mm (4m), toma trifásica Conatel 32A, caja embutir">
+      </div>
+
+      <div class="fgroup">
+        <label class="flabel">¿Quién proveyó los materiales?</label>
+        <select class="finput">
+          <option>Incluidos en el precio</option>
+          <option>El cliente proveyó los materiales</option>
+          <option>Facturados por separado</option>
+        </select>
+      </div>
+
+      <div class="fgroup">
+        <label class="flabel">Garantía ofrecida</label>
+        <select class="finput">
+          <option>30 días en mano de obra</option>
+          <option>3 meses en mano de obra</option>
+          <option>Sin garantía especificada</option>
+        </select>
+      </div>
+
+      <!-- Resumen -->
+      <div class="alert alert-green" style="margin-bottom:16px">
+        <div style="font-size:13px;font-weight:800;color:#065F46;margin-bottom:10px">Resumen del registro</div>
+        <div class="row-sb" style="margin-bottom:6px"><span style="font-size:13px;color:#047857">Duración</span><span style="font-size:15px;font-weight:800;color:#065F46">2,5 hs</span></div>
+        <div class="row-sb" style="margin-bottom:6px"><span style="font-size:13px;color:#047857">Precio/hora</span><span style="font-size:15px;font-weight:800;color:#065F46">$7.200/hs</span></div>
+        <div class="div" style="background:#A7F3D0"></div>
+        <div class="row-sb" style="margin-bottom:6px"><span style="font-size:13px;color:#047857">Total cobrado al cliente</span><span style="font-size:15px;font-weight:800;color:#065F46">$18.000</span></div>
+        <div class="row-sb" style="margin-bottom:6px"><span style="font-size:13px;color:#B45309">Comisión LABURO (5%)</span><span style="font-size:14px;font-weight:700;color:#B45309">– $900</span></div>
+        <div class="div" style="background:#A7F3D0"></div>
+        <div class="row-sb"><span style="font-size:14px;font-weight:700;color:#047857">Vos recibís</span><span style="font-size:22px;font-weight:900;color:#059669">$17.100</span></div>
+      </div>
+
+      <!-- MEDIO DE PAGO -->
+      <div class="fgroup">
+        <label class="flabel">Medio de pago</label>
+        <div style="background:#fff;border:2px solid #009EE3;border-radius:14px;padding:14px;display:flex;align-items:center;gap:12px;box-shadow:0 2px 10px rgba(0,158,227,.15)">
+          <div style="width:42px;height:42px;background:#009EE3;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0">💳</div>
+          <div style="flex:1">
+            <div style="font-size:14px;font-weight:800;color:#111827">Mercado Pago</div>
+            <div style="font-size:12px;color:#64748B">Único medio habilitado</div>
+          </div>
+          <span style="font-size:20px;color:#009EE3;font-weight:900">✓</span>
+        </div>
+        <div style="font-size:11px;color:#94A3B8;margin-top:8px;line-height:1.5">El pago por Mercado Pago genera el registro automático en tu historial verificado.</div>
+      </div>
+
+      <button class="btn btn-blue" onclick="confirmarCobro()">Confirmar y cobrar →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     SCREEN: PAGO RECIBIDO (PRESTADOR)
+═══════════════════════════════════════════ -->
+<div class="screen" id="s-prest-pago-ok">
+  <div class="hdr" style="background:#009EE3">
+    <div style="width:34px"></div>
+    <div style="text-align:center;flex:1"><div class="hdr-title">¡Pago recibido!</div></div>
+    <div style="width:34px"></div>
+  </div>
+  <div class="success-wrap">
+    <div class="success-ico" style="background:#E0F7FF">✅</div>
+    <div style="font-size:22px;font-weight:900;color:#111827;margin-bottom:8px">Pago recibido ✓</div>
+    <div style="font-size:14px;color:#64748B;line-height:1.6;margin-bottom:28px">El cliente confirmó el pago por Mercado Pago. El trabajo quedó registrado en tu historial verificado con el precio cobrado.</div>
+    <div style="background:#F8FAFC;border-radius:14px;padding:16px;width:100%;margin-bottom:24px">
+      <div class="row-sb" style="margin-bottom:8px"><span style="font-size:13px;color:#64748B">Trabajo</span><span style="font-size:13px;font-weight:700">Instalación toma trifásica</span></div>
+      <div class="row-sb" style="margin-bottom:8px"><span style="font-size:13px;color:#64748B">Medio de pago</span><span style="font-size:13px;font-weight:700;color:#009EE3">Mercado Pago</span></div>
+      <div class="row-sb" style="margin-bottom:8px"><span style="font-size:13px;color:#64748B">Monto cobrado al cliente</span><span style="font-size:14px;font-weight:800;color:#111827">$18.000</span></div>
+      <div class="row-sb" style="margin-bottom:8px"><span style="font-size:13px;color:#B45309">Comisión LABURO (5%)</span><span style="font-size:13px;font-weight:700;color:#B45309">– $900</span></div>
+      <div class="div"></div>
+      <div class="row-sb"><span style="font-size:13px;font-weight:700;color:#64748B">Recibís en tu cuenta</span><span style="font-size:16px;font-weight:900;color:#059669">$17.100</span></div>
+    </div>
+    <button class="btn btn-blue" onclick="go('s-prest-historial')">Ver mi historial →</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     SCREEN: HISTORIAL PRESTADOR
+═══════════════════════════════════════════ -->
+<div class="screen" id="s-prest-historial">
+  <div class="hdr">
+    <button class="hdr-back" onclick="go('s-prest-home')">←</button>
+    <div>
+      <div class="hdr-title">Mi historial</div>
+      <div class="hdr-sub">Carlos Méndez · Electricista</div>
+    </div>
+  </div>
+  <!-- Stats -->
+  <div style="background:#1B3A6B;padding:0 16px 16px;display:flex;gap:10px;flex-shrink:0">
+    <div class="stat-pill"><div class="sp-num">35</div><div class="sp-lbl">Trabajos</div></div>
+    <div class="stat-pill"><div class="sp-num">4.8⭐</div><div class="sp-lbl">Promedio</div></div>
+    <div class="stat-pill"><div class="sp-num">$12k</div><div class="sp-lbl">Prom/trabajo</div></div>
+  </div>
+  <div class="scrollable" style="flex:1">
+    <div class="pad">
+      <div class="stitle" style="margin-top:4px">Trabajos registrados (35)</div>
+
+      <!-- NUEVO - recién cargado -->
+      <div class="hitem" style="border:1.5px solid #A7F3D0;background:#F0FDF4">
+        <div class="row-sb" style="margin-bottom:6px">
+          <span style="font-size:14px;font-weight:800;color:#111827">Instalación toma trifásica</span>
+          <span class="badge b-green">Nuevo ✓</span>
+        </div>
+        <div style="font-size:12px;color:#64748B;margin-bottom:8px">Lucía García · Zona Centro · Hoy</div>
+        <div style="background:#ECFDF5;border-radius:10px;padding:10px;font-size:13px;color:#374151;line-height:1.5;margin-bottom:10px">
+          Se verificó tablero trifásico del edificio, se tiró cable 4x4mm (4m), instaló toma trifásica 32A empotrada y conectó horno. Prueba exitosa al 100%.
+        </div>
+        <div style="display:flex;gap:8px;margin-bottom:8px">
+          <div class="pbox pbox-blue" style="flex:1"><div style="font-size:11px;color:#64748B">Duración</div><div style="font-size:15px;font-weight:800;color:#1B3A6B">2,5 hs</div></div>
+          <div class="pbox" style="flex:1"><div style="font-size:11px;color:#64748B">Cobrado</div><div style="font-size:15px;font-weight:800;color:#059669">$18.000</div></div>
+        </div>
+        <div style="font-size:12px;color:#94A3B8">⏳ Esperando calificación del cliente</div>
+      </div>
+
+      <!-- HISTORIAL 1 -->
+      <div class="hitem">
+        <div class="row-sb" style="margin-bottom:6px">
+          <span style="font-size:14px;font-weight:800;color:#111827">Reemplazo tablero eléctrico</span>
+          <span class="stars" style="font-size:13px">★★★★★</span>
+        </div>
+        <div style="font-size:12px;color:#64748B;margin-bottom:8px">Fernando Díaz · Zona Norte · 2 jun 2025</div>
+        <div style="background:#F8FAFC;border-radius:10px;padding:10px;font-size:13px;color:#374151;line-height:1.5;margin-bottom:10px">
+          Reemplazo de tablero 6 a 12 bocas, térmicas nuevas 2x20A y 1x32A para A/C. Cableado en canaleta.
+        </div>
+        <div style="display:flex;gap:8px;margin-bottom:8px">
+          <div class="pbox pbox-blue" style="flex:1"><div style="font-size:11px;color:#64748B">Duración</div><div style="font-size:15px;font-weight:800;color:#1B3A6B">3 hs</div></div>
+          <div class="pbox" style="flex:1"><div style="font-size:11px;color:#64748B">Cobrado</div><div style="font-size:15px;font-weight:800;color:#059669">$24.000</div></div>
+        </div>
+        <div style="font-size:12px;color:#94A3B8;font-style:italic">"Carlos sabe mucho y trabaja muy prolijo." — Fernando D.</div>
+      </div>
+
+      <!-- HISTORIAL 2 -->
+      <div class="hitem">
+        <div class="row-sb" style="margin-bottom:6px">
+          <span style="font-size:14px;font-weight:800;color:#111827">Instalación ventilador de techo</span>
+          <span class="stars" style="font-size:13px">★★★★★</span>
+        </div>
+        <div style="font-size:12px;color:#64748B;margin-bottom:8px">Lucía García · Zona Centro · 15 may 2025</div>
+        <div style="background:#F8FAFC;border-radius:10px;padding:10px;font-size:13px;color:#374151;line-height:1.5;margin-bottom:10px">
+          Instalación de ventilador de techo con caja octogonal nueva, conexión a llave existente y puesta a tierra verificada.
+        </div>
+        <div style="display:flex;gap:8px;margin-bottom:8px">
+          <div class="pbox pbox-blue" style="flex:1"><div style="font-size:11px;color:#64748B">Duración</div><div style="font-size:15px;font-weight:800;color:#1B3A6B">1,5 hs</div></div>
+          <div class="pbox" style="flex:1"><div style="font-size:11px;color:#64748B">Cobrado</div><div style="font-size:15px;font-weight:800;color:#059669">$18.500</div></div>
+        </div>
+        <div style="font-size:12px;color:#94A3B8;font-style:italic">"Muy prolijo y puntual. Vino con todas las herramientas." — Lucía G.</div>
+      </div>
+
+      <!-- HISTORIAL 3 -->
+      <div class="hitem">
+        <div class="row-sb" style="margin-bottom:6px">
+          <span style="font-size:14px;font-weight:800;color:#111827">4 tomas y 3 luces nuevas</span>
+          <span class="stars" style="font-size:13px">★★★★<span class="star-dim">★</span></span>
+        </div>
+        <div style="font-size:12px;color:#64748B;margin-bottom:8px">Pedro Ávila · Zona Oeste · 28 abr 2025</div>
+        <div style="background:#F8FAFC;border-radius:10px;padding:10px;font-size:13px;color:#374151;line-height:1.5;margin-bottom:10px">
+          Cableado embutido en dormitorio, 4 tomas dobles y 3 bocas de luz con artefactos LED incluidos.
+        </div>
+        <div style="display:flex;gap:8px;margin-bottom:8px">
+          <div class="pbox pbox-blue" style="flex:1"><div style="font-size:11px;color:#64748B">Duración</div><div style="font-size:15px;font-weight:800;color:#1B3A6B">4 hs</div></div>
+          <div class="pbox" style="flex:1"><div style="font-size:11px;color:#64748B">Cobrado</div><div style="font-size:15px;font-weight:800;color:#059669">$32.000</div></div>
+        </div>
+        <div style="font-size:12px;color:#94A3B8;font-style:italic">"Buen trabajo aunque se demoró un poco más." — Pedro Á.</div>
+      </div>
+    </div>
+  </div>
+  <div class="tabbar">
+    <div class="tab" onclick="go('s-prest-home')"><span class="tab-ic">💼</span>Trabajos</div>
+    <div class="tab" onclick="go('s-buscador')"><span class="tab-ic">🔍</span>Buscar</div>
+    <div class="tab" onclick="go('s-prest-chat')"><span class="tab-ic">💬</span>Mensajes</div>
+    <div class="tab on"><span class="tab-ic">📋</span>Historial</div>
+    <div class="tab" onclick="toast('👷 Perfil disponible próximamente')"><span class="tab-ic">👷</span>Perfil</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     SCREEN: BUSCADOR DE PRECIOS – EL ACTIVO PRINCIPAL
+═══════════════════════════════════════════ -->
+<div class="screen" id="s-buscador">
+  <div class="hdr" style="background:linear-gradient(135deg,#0B1B33,#1B3A6B)">
+    <button class="hdr-back" onclick="go(prevScreen)">←</button>
+    <div>
+      <div class="hdr-title">Buscador de Precios</div>
+      <div class="hdr-sub">Todo el país · Datos reales y verificados</div>
+    </div>
+  </div>
+  <div class="scrollable" style="flex:1">
+    <div class="pad">
+
+      <!-- LIVE COUNTER -->
+      <div class="live-counter-banner">
+        <div class="live-badge" style="display:inline-flex;margin-bottom:10px;background:rgba(16,185,129,.16);border-color:rgba(110,231,183,.3);color:#6EE7B7"><span class="live-dot"></span>EN VIVO · TODO EL PAÍS</div>
+        <div style="font-size:32px;font-weight:900;letter-spacing:-1px" class="job-counter-display">18.452</div>
+        <div style="font-size:12px;color:rgba(255,255,255,.7);margin-top:3px">trabajos registrados con precio verificado, actualizándose ahora</div>
+      </div>
+
+      <!-- SEARCH INPUT -->
+      <div class="search-input-wrap">
+        <span class="ic">🔍</span>
+        <input id="search-input" class="search-input" placeholder="Ej: destapación, termotanque, pintura..." oninput="filterFeed()" style="padding-right:44px">
+        <button class="search-clear" id="search-clear" onclick="clearSearch()" title="Limpiar">✕</button>
+      </div>
+
+      <!-- CATEGORY QUICK FILTERS -->
+      <div id="buscador-chips" style="margin-bottom:6px">
+        <span class="chip chip-sel" onclick="quickFilter(this,'')">Todos</span>
+        <span class="chip" onclick="quickFilter(this,'electricidad')">⚡ Electricidad</span>
+        <span class="chip" onclick="quickFilter(this,'plomería')">🚿 Plomería</span>
+        <span class="chip" onclick="quickFilter(this,'gas')">🔥 Gas</span>
+        <span class="chip" onclick="quickFilter(this,'pintura')">🎨 Pintura</span>
+        <span class="chip" onclick="quickFilter(this,'aire')">❄️ Aire Ac.</span>
+        <span class="chip" onclick="quickFilter(this,'carpintería')">🪵 Carpintería</span>
+        <span class="chip" onclick="quickFilter(this,'cerrajería')">🔑 Cerrajería</span>
+      </div>
+
+      <!-- ======= PRECIO PROMEDIO ESTIMADO (el cálculo en vivo) ======= -->
+      <div class="avg-banner" id="avg-banner">
+        <div style="font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;opacity:.85">💡 Precio promedio estimado</div>
+        <div class="avg-num" id="avg-num">—</div>
+        <div class="avg-sub" id="avg-sub">Calculando...</div>
+        <div class="avg-range" id="avg-range" style="display:none">
+          <div class="avg-range-item"><div class="avg-range-val" id="avg-min">—</div><div class="avg-range-lbl">MÍNIMO</div></div>
+          <div class="avg-range-item"><div class="avg-range-val" id="avg-avghs">—</div><div class="avg-range-lbl">PROMEDIO/HORA</div></div>
+          <div class="avg-range-item"><div class="avg-range-val" id="avg-max">—</div><div class="avg-range-lbl">MÁXIMO</div></div>
+        </div>
+      </div>
+
+      <div class="row-sb" style="margin:14px 0 10px">
+        <div class="stitle" style="margin-bottom:0">Resultados <span id="result-count">(10)</span></div>
+        <span style="font-size:11px;color:#94A3B8">Más recientes primero</span>
+      </div>
+
+      <div id="buscador-results">
+
+        <!-- RESULT 1 -->
+        <div class="feed-card" data-tags="electricidad termomagnética tablero corte de luz" data-price="8500" data-hours="1">
+          <div class="feed-trade">
+            <span style="font-size:16px">⚡</span>
+            <span class="feed-trade-label">Electricidad</span>
+            <span style="flex:1"></span>
+            <span class="feed-time">Hace 8 min</span>
+          </div>
+          <div class="feed-title">Cambio de termomagnética 20A <span class="feed-province">Zona Centro</span></div>
+          <div class="feed-proc">"Reemplazo de térmica en tablero seccional, revisión de circuito y prueba de carga."</div>
+          <div class="feed-materials">🧰 <span>Térmica Schneider 20A bipolar</span></div>
+          <div class="feed-footer">
+            <div class="feed-stat"><div class="feed-stat-val" style="color:#1B3A6B">1 hs</div><div class="feed-stat-lbl">DURACIÓN</div></div>
+            <div class="feed-divider"></div>
+            <div class="feed-stat"><div class="feed-stat-val" style="color:#059669">$8.500</div><div class="feed-stat-lbl">COBRADO</div></div>
+            <div class="feed-divider"></div>
+            <div class="feed-stat"><div class="feed-stat-val feed-stars">★★★★★</div><div class="feed-stat-lbl">CALIFIC.</div></div>
+          </div>
+        </div>
+
+        <!-- RESULT 2 -->
+        <div class="feed-card" data-tags="plomería destapación cañería se tapó caño tapado" data-price="9200" data-hours="1.5">
+          <div class="feed-trade">
+            <span style="font-size:16px">🚿</span>
+            <span class="feed-trade-label">Plomería</span>
+            <span style="flex:1"></span>
+            <span class="feed-time">Hace 19 min</span>
+          </div>
+          <div class="feed-title">Destapación de cañería de cocina <span class="feed-province">Zona Norte</span></div>
+          <div class="feed-proc">"Destapación con sonda eléctrica. Obstrucción de grasa a 2m. Drenaje verificado."</div>
+          <div class="feed-materials">🧰 <span>Sonda eléctrica, sin repuestos</span></div>
+          <div class="feed-footer">
+            <div class="feed-stat"><div class="feed-stat-val" style="color:#1B3A6B">1,5 hs</div><div class="feed-stat-lbl">DURACIÓN</div></div>
+            <div class="feed-divider"></div>
+            <div class="feed-stat"><div class="feed-stat-val" style="color:#059669">$9.200</div><div class="feed-stat-lbl">COBRADO</div></div>
+            <div class="feed-divider"></div>
+            <div class="feed-stat"><div class="feed-stat-val feed-stars">★★★★★</div><div class="feed-stat-lbl">CALIFIC.</div></div>
+          </div>
+        </div>
+
+        <!-- RESULT 3 -->
+        <div class="feed-card" data-tags="gas calefón service no anda el calefón no calienta el agua" data-price="17000" data-hours="2">
+          <div class="feed-trade">
+            <span style="font-size:16px">🔥</span>
+            <span class="feed-trade-label">Gas</span>
+            <span style="flex:1"></span>
+            <span class="feed-time">Hace 34 min</span>
+          </div>
+          <div class="feed-title">Service de calefón 14L <span class="feed-province">Zona Sur</span></div>
+          <div class="feed-proc">"Limpieza de quemador, revisión de válvula de seguridad, ajuste de piloto."</div>
+          <div class="feed-materials">🧰 <span>Kit de limpieza, sin repuestos</span></div>
+          <div class="feed-footer">
+            <div class="feed-stat"><div class="feed-stat-val" style="color:#1B3A6B">2 hs</div><div class="feed-stat-lbl">DURACIÓN</div></div>
+            <div class="feed-divider"></div>
+            <div class="feed-stat"><div class="feed-stat-val" style="color:#059669">$17.000</div><div class="feed-stat-lbl">COBRADO</div></div>
+            <div class="feed-divider"></div>
+            <div class="feed-stat"><div class="feed-stat-val feed-stars" style="color:#F59E0B">★★★★<span style="color:#D1D5DB">★</span></div><div class="feed-stat-lbl">CALIFIC.</div></div>
+          </div>
+        </div>
+
+        <!-- RESULT 4 -->
+        <div class="feed-card" data-tags="electricidad ventilador techo instalar ventilador" data-price="19000" data-hours="2.5">
+          <div class="feed-trade">
+            <span style="font-size:16px">⚡</span>
+            <span class="feed-trade-label">Electricidad</span>
+            <span style="flex:1"></span>
+            <span class="feed-time">Hace 51 min</span>
+          </div>
+          <div class="feed-title">Instalación de 2 ventiladores de techo <span class="feed-province">Zona Este</span></div>
+          <div class="feed-proc">"Cajas octogonales nuevas, cableado y conexión. Puesta a tierra verificada."</div>
+          <div class="feed-materials">🧰 <span>2 cajas octogonales, cable 2x1,5mm</span></div>
+          <div class="feed-footer">
+            <div class="feed-stat"><div class="feed-stat-val" style="color:#1B3A6B">2,5 hs</div><div class="feed-stat-lbl">DURACIÓN</div></div>
+            <div class="feed-divider"></div>
+            <div class="feed-stat"><div class="feed-stat-val" style="color:#059669">$19.000</div><div class="feed-stat-lbl">COBRADO</div></div>
+            <div class="feed-divider"></div>
+            <div class="feed-stat"><div class="feed-stat-val feed-stars">★★★★★</div><div class="feed-stat-lbl">CALIFIC.</div></div>
+          </div>
+        </div>
+
+        <!-- RESULT 5 -->
+        <div class="feed-card" data-tags="pintura habitación pintar pieza" data-price="31000" data-hours="6">
+          <div class="feed-trade">
+            <span style="font-size:16px">🎨</span>
+            <span class="feed-trade-label">Pintura</span>
+            <span style="flex:1"></span>
+            <span class="feed-time">Hace 1h 10m</span>
+          </div>
+          <div class="feed-title">Pintura de habitación 12 m² <span class="feed-province">Zona Oeste</span></div>
+          <div class="feed-proc">"Masillado, lija, 2 manos de látex lavable. Incluye protección de pisos."</div>
+          <div class="feed-materials">🧰 <span>Látex interior x4L, masilla, lija</span></div>
+          <div class="feed-footer">
+            <div class="feed-stat"><div class="feed-stat-val" style="color:#1B3A6B">6 hs</div><div class="feed-stat-lbl">DURACIÓN</div></div>
+            <div class="feed-divider"></div>
+            <div class="feed-stat"><div class="feed-stat-val" style="color:#059669">$31.000</div><div class="feed-stat-lbl">COBRADO</div></div>
+            <div class="feed-divider"></div>
+            <div class="feed-stat"><div class="feed-stat-val feed-stars" style="color:#F59E0B">★★★★<span style="color:#D1D5DB">★</span></div><div class="feed-stat-lbl">CALIFIC.</div></div>
+          </div>
+        </div>
+
+        <!-- RESULT 6 -->
+        <div class="feed-card" data-tags="aire split frigorías instalar aire poner aire acondicionado" data-price="29500" data-hours="2.5">
+          <div class="feed-trade">
+            <span style="font-size:16px">❄️</span>
+            <span class="feed-trade-label">Aire Acondicionado</span>
+            <span style="flex:1"></span>
+            <span class="feed-time">Hace 2h</span>
+          </div>
+          <div class="feed-title">Instalación split 3000 frigorías <span class="feed-province">Tu zona</span></div>
+          <div class="feed-proc">"Instalación de split nuevo, cañería de cobre, desagüe y prueba. Carga de gas incluida."</div>
+          <div class="feed-materials">🧰 <span>Cañería cobre 3mts, gas R410A</span></div>
+          <div class="feed-footer">
+            <div class="feed-stat"><div class="feed-stat-val" style="color:#1B3A6B">2,5 hs</div><div class="feed-stat-lbl">DURACIÓN</div></div>
+            <div class="feed-divider"></div>
+            <div class="feed-stat"><div class="feed-stat-val" style="color:#059669">$29.500</div><div class="feed-stat-lbl">COBRADO</div></div>
+            <div class="feed-divider"></div>
+            <div class="feed-stat"><div class="feed-stat-val feed-stars">★★★★★</div><div class="feed-stat-lbl">CALIFIC.</div></div>
+          </div>
+        </div>
+
+        <!-- RESULT 7 -->
+        <div class="feed-card" data-tags="carpintería puerta placard no cierra puerta placard roto" data-price="11000" data-hours="1.5">
+          <div class="feed-trade">
+            <span style="font-size:16px">🪵</span>
+            <span class="feed-trade-label">Carpintería</span>
+            <span style="flex:1"></span>
+            <span class="feed-time">Hace 2h 40m</span>
+          </div>
+          <div class="feed-title">Ajuste y reparación de puerta de placard <span class="feed-province">Zona Centro</span></div>
+          <div class="feed-proc">"Lijado de marco, ajuste de bisagras, cambio de corredera deslizante."</div>
+          <div class="feed-materials">🧰 <span>2 bisagras, corredera nueva</span></div>
+          <div class="feed-footer">
+            <div class="feed-stat"><div class="feed-stat-val" style="color:#1B3A6B">1,5 hs</div><div class="feed-stat-lbl">DURACIÓN</div></div>
+            <div class="feed-divider"></div>
+            <div class="feed-stat"><div class="feed-stat-val" style="color:#059669">$11.000</div><div class="feed-stat-lbl">COBRADO</div></div>
+            <div class="feed-divider"></div>
+            <div class="feed-stat"><div class="feed-stat-val feed-stars">★★★★★</div><div class="feed-stat-lbl">CALIFIC.</div></div>
+          </div>
+        </div>
+
+        <!-- RESULT 8 -->
+        <div class="feed-card" data-tags="cerrajería cerradura puerta me quedé afuera perdí las llaves" data-price="14500" data-hours="1">
+          <div class="feed-trade">
+            <span style="font-size:16px">🔑</span>
+            <span class="feed-trade-label">Cerrajería</span>
+            <span style="flex:1"></span>
+            <span class="feed-time">Hace 3h</span>
+          </div>
+          <div class="feed-title">Cambio de cerradura puerta de entrada <span class="feed-province">Zona Norte</span></div>
+          <div class="feed-proc">"Apertura sin daños, cambio de cilindro y combinación nueva con 4 llaves."</div>
+          <div class="feed-materials">🧰 <span>Cilindro de seguridad + 4 llaves</span></div>
+          <div class="feed-footer">
+            <div class="feed-stat"><div class="feed-stat-val" style="color:#1B3A6B">1 hs</div><div class="feed-stat-lbl">DURACIÓN</div></div>
+            <div class="feed-divider"></div>
+            <div class="feed-stat"><div class="feed-stat-val" style="color:#059669">$14.500</div><div class="feed-stat-lbl">COBRADO</div></div>
+            <div class="feed-divider"></div>
+            <div class="feed-stat"><div class="feed-stat-val feed-stars">★★★★★</div><div class="feed-stat-lbl">CALIFIC.</div></div>
+          </div>
+        </div>
+
+        <!-- RESULT 9 -->
+        <div class="feed-card" data-tags="plomería canilla válvula pierde agua canilla rota" data-price="15000" data-hours="2">
+          <div class="feed-trade">
+            <span style="font-size:16px">🚿</span>
+            <span class="feed-trade-label">Plomería</span>
+            <span style="flex:1"></span>
+            <span class="feed-time">Hace 3h 20m</span>
+          </div>
+          <div class="feed-title">Cambio de canilla y 2 válvulas de paso <span class="feed-province">Zona Sur</span></div>
+          <div class="feed-proc">"Reemplazo de canilla de cocina y 2 válvulas en baño. Verificación de presión."</div>
+          <div class="feed-materials">🧰 <span>Canilla monocomando, 2 válvulas 1/2"</span></div>
+          <div class="feed-footer">
+            <div class="feed-stat"><div class="feed-stat-val" style="color:#1B3A6B">2 hs</div><div class="feed-stat-lbl">DURACIÓN</div></div>
+            <div class="feed-divider"></div>
+            <div class="feed-stat"><div class="feed-stat-val" style="color:#059669">$15.000</div><div class="feed-stat-lbl">COBRADO</div></div>
+            <div class="feed-divider"></div>
+            <div class="feed-stat"><div class="feed-stat-val feed-stars">★★★★★</div><div class="feed-stat-lbl">CALIFIC.</div></div>
+          </div>
+        </div>
+
+        <!-- RESULT 10 -->
+        <div class="feed-card" data-tags="gas instalación termotanque no anda el termotanque no hay agua caliente" data-price="21000" data-hours="3">
+          <div class="feed-trade">
+            <span style="font-size:16px">🔥</span>
+            <span class="feed-trade-label">Gas</span>
+            <span style="flex:1"></span>
+            <span class="feed-time">Hace 4h</span>
+          </div>
+          <div class="feed-title">Instalación de termotanque 60L <span class="feed-province">Zona Este</span></div>
+          <div class="feed-proc">"Desinstalación de equipo viejo, conexión de termotanque nuevo y válvula de seguridad."</div>
+          <div class="feed-materials">🧰 <span>Termotanque cliente, caños y válvula</span></div>
+          <div class="feed-footer">
+            <div class="feed-stat"><div class="feed-stat-val" style="color:#1B3A6B">3 hs</div><div class="feed-stat-lbl">DURACIÓN</div></div>
+            <div class="feed-divider"></div>
+            <div class="feed-stat"><div class="feed-stat-val" style="color:#059669">$21.000</div><div class="feed-stat-lbl">COBRADO</div></div>
+            <div class="feed-divider"></div>
+            <div class="feed-stat"><div class="feed-stat-val feed-stars" style="color:#F59E0B">★★★★<span style="color:#D1D5DB">★</span></div><div class="feed-stat-lbl">CALIFIC.</div></div>
+          </div>
+        </div>
+
+      </div>
+      <div id="no-results" style="display:none;text-align:center;padding:30px 10px;color:#94A3B8">
+        <div style="font-size:32px;margin-bottom:8px">🔍</div>
+        <div style="font-size:14px;font-weight:600">No encontramos trabajos con ese término</div>
+        <div style="font-size:12px;margin-top:4px">Probá con otra palabra o categoría</div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     MODAL: SELECTOR DE UBICACIÓN
+═══════════════════════════════════════════ -->
+<div class="loc-modal" id="loc-picker" onclick="if(event.target===this)closeLoc()">
+  <div class="loc-sheet" style="max-height:none">
+    <div class="loc-sheet-hdr">
+      <div class="row-sb">
+        <div>
+          <div style="font-size:17px;font-weight:900;color:#111827">¿Dónde estás?</div>
+          <div style="font-size:12px;color:#64748B;margin-top:2px">Escribí tu ciudad, barrio o zona</div>
+        </div>
+        <button onclick="closeLoc()" style="background:#F1F5F9;border:none;border-radius:50%;width:32px;height:32px;font-size:16px;cursor:pointer;color:#64748B">✕</button>
+      </div>
+    </div>
+    <div style="padding:20px 20px 28px">
+      <div class="fgroup" style="margin-bottom:16px">
+        <input id="loc-text-input" class="finput" placeholder="Ej: Centro, Zona Norte, mi barrio..." style="font-size:15px;padding:14px 16px" onkeypress="if(event.key==='Enter')confirmLocText()">
+        <div style="font-size:11px;color:#94A3B8;margin-top:6px">La app funciona en cualquier ciudad de Argentina</div>
+      </div>
+      <button class="btn btn-blue" onclick="confirmLocText()">Confirmar ubicación</button>
+    </div>
+  </div>
+</div>
+
+</div><!-- /app -->
+
+<script>
+// ── NAVIGATION ──
+let prevScreen = 's-home';
+function go(id){
+  const cur=document.querySelector('.screen.active');
+  if(cur && cur.id !== id) prevScreen = cur.id;
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  const t=document.getElementById(id);
+  t.classList.add('active');
+  const sc=t.querySelector('.scrollable, .chat-area');
+  if(sc) sc.scrollTop=0;
+  if(id==='s-cliente-pago') resetPagoCliente();
+}
+
+// ── CLOCK ──
+function tick(){
+  const n=new Date();
+  document.getElementById('clock').textContent=
+    n.getHours()+':'+String(n.getMinutes()).padStart(2,'0');
+}
+tick(); setInterval(tick,30000);
+
+// ── CATEGORY SELECT ──
+function selCat(el){
+  document.querySelectorAll('.cat-card').forEach(c=>c.classList.remove('sel'));
+  el.classList.add('sel');
+}
+
+// ── STAR RATING ──
+function setStars(n){
+  document.querySelectorAll('#stars .sr-star').forEach((s,i)=>{
+    s.classList.toggle('on',i<n);
+  });
+  const labels=['','Malo 😕','Regular 😐','Bueno 👍','Muy bueno 😊','Excelente ⭐'];
+  const colors=['','#DC2626','#B45309','#0369A1','#059669','#059669'];
+  const l=document.getElementById('rlabel');
+  l.textContent=labels[n]; l.style.color=colors[n];
+}
+
+// ── CHIP TOGGLE ──
+function toggleChip(el){
+  el.classList.toggle('chip-sel');
+}
+
+// ── SEND MESSAGE ──
+const replies={
+  cli:['Dale, anotado. 👍','Perfecto, te confirmo en un rato.','Ok! Cualquier cosa me avisás.'],
+  prest:['Gracias Carlos! Te espero el jueves. ✅','Ok perfecto!','Genial, quedamos así entonces.']
+};
+const rIdx={cli:0,prest:0};
+
+function sendMsg(who){
+  const inp=document.getElementById('in-'+who);
+  const txt=inp.value.trim();
+  if(!txt)return;
+  const area=document.getElementById('chat-'+who);
+  const now=new Date();
+  const t=now.getHours()+':'+String(now.getMinutes()).padStart(2,'0');
+  const sent=document.createElement('div');
+  sent.className='bubble b-out';
+  sent.innerHTML=txt+'<div class="btime">'+t+'</div>';
+  area.appendChild(sent);
+  inp.value='';
+  area.scrollTop=area.scrollHeight;
+  // typing indicator
+  const typing=document.createElement('div');
+  typing.className='typing-wrap';
+  typing.innerHTML='<div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div>';
+  area.appendChild(typing);
+  area.scrollTop=area.scrollHeight;
+  setTimeout(()=>{
+    if(typing.parentNode) typing.parentNode.removeChild(typing);
+    const rep=document.createElement('div');
+    rep.className='bubble b-in';
+    const r=replies[who];
+    rep.innerHTML=r[rIdx[who]%r.length]+'<div class="btime">'+t+'</div>';
+    rIdx[who]++;
+    area.appendChild(rep);
+    area.scrollTop=area.scrollHeight;
+  },900+Math.random()*600);
+}
+
+// ── LOCATION PICKER (texto libre, sin geografía hardcodeada) ──
+let currentLoc = 'Tu zona';
+
+function openLocPicker(){
+  const inp=document.getElementById('loc-text-input');
+  if(inp) inp.value = currentLoc==='Tu zona' ? '' : currentLoc;
+  document.getElementById('loc-picker').classList.add('open');
+  if(inp) setTimeout(()=>inp.focus(),250);
+}
+function closeLoc(){
+  document.getElementById('loc-picker').classList.remove('open');
+}
+function confirmLocText(){
+  const inp=document.getElementById('loc-text-input');
+  let loc=inp.value.trim();
+  if(!loc) loc='Tu zona';
+  currentLoc=loc;
+  // update all location displays
+  document.querySelectorAll('.user-loc-display').forEach(e=>e.textContent=loc);
+  const hd=document.getElementById('home-loc-display');
+  if(hd) hd.textContent=loc;
+  const pd=document.getElementById('pub-loc-display');
+  if(pd) pd.textContent=loc;
+  closeLoc();
+  toast('📍 Ubicación: '+loc);
+}
+
+// ── BUSCADOR: CONTADOR EN VIVO ──
+let jobCounter = 18452;
+function tickCounter(){
+  jobCounter += Math.floor(Math.random()*3)+1;
+  document.querySelectorAll('.job-counter-display').forEach(el=>{
+    el.style.opacity=.4;
+    el.textContent=jobCounter.toLocaleString('es-AR');
+    setTimeout(()=>{
+      el.style.opacity=1;
+      el.classList.remove('counter-pop');
+      void el.offsetWidth; // reflow para reiniciar la animación
+      el.classList.add('counter-pop');
+    },150);
+  });
+}
+setInterval(tickCounter, 3500);
+
+// ── BUSCADOR: FILTRO DE BÚSQUEDA + PROMEDIO EN VIVO ──
+function clearSearch(){
+  document.getElementById('search-input').value='';
+  const btn=document.getElementById('search-clear');
+  if(btn) btn.classList.remove('visible');
+  filterFeed();
+  document.getElementById('search-input').focus();
+}
+
+function filterFeed(){
+  const q=document.getElementById('search-input').value.toLowerCase().trim();
+  const btn=document.getElementById('search-clear');
+  if(btn) btn.classList.toggle('visible', q.length>0);
+  const cards=document.querySelectorAll('#buscador-results .feed-card');
+  let count=0, prices=[], hourlyRates=[];
+  cards.forEach(c=>{
+    const tags=c.dataset.tags||'';
+    const match=!q||tags.includes(q);
+    c.style.display=match?'':'none';
+    if(match){
+      count++;
+      const p=parseFloat(c.dataset.price);
+      const h=parseFloat(c.dataset.hours);
+      if(!isNaN(p)){
+        prices.push(p);
+        if(!isNaN(h)&&h>0) hourlyRates.push(p/h);
+      }
+    }
+  });
+  document.getElementById('result-count').textContent='('+count+')';
+  document.getElementById('no-results').style.display=count===0?'block':'none';
+  updateAvgBanner(prices,hourlyRates,q);
+}
+
+function updateAvgBanner(prices,hourlyRates,q){
+  const num=document.getElementById('avg-num');
+  const sub=document.getElementById('avg-sub');
+  const range=document.getElementById('avg-range');
+  const fmt=n=>'$'+Math.round(n).toLocaleString('es-AR');
+  if(prices.length===0){
+    num.style.opacity=.3;
+    num.textContent='Sin datos';
+    sub.textContent=q?'No hay trabajos registrados para "'+q+'" todavía':'Escribí o elegí una categoría';
+    range.style.display='none';
+    return;
+  }
+  num.style.opacity=.25;
+  setTimeout(()=>{
+    const avg=prices.reduce((a,b)=>a+b,0)/prices.length;
+    num.textContent=fmt(avg);
+    num.style.opacity=1;
+  },120);
+  const min=Math.min(...prices), max=Math.max(...prices);
+  const avgHs=hourlyRates.length?hourlyRates.reduce((a,b)=>a+b,0)/hourlyRates.length:null;
+  const n=prices.length;
+  sub.textContent='Basado en '+n+' trabajo'+(n>1?'s':'')+' similar'+(n>1?'es':'')+' registrado'+(n>1?'s':'')+(q?' para "'+q+'"':' en todo el país, ahora mismo');
+  range.style.display='flex';
+  document.getElementById('avg-min').textContent=fmt(min);
+  document.getElementById('avg-max').textContent=fmt(max);
+  document.getElementById('avg-avghs').textContent=avgHs?fmt(avgHs):'—';
+}
+
+function quickFilter(el, term){
+  document.querySelectorAll('#buscador-chips .chip').forEach(c=>c.classList.remove('chip-sel'));
+  el.classList.add('chip-sel');
+  document.getElementById('search-input').value=term;
+  filterFeed();
+}
+filterFeed(); // calcula el promedio general apenas carga
+
+// ── POSTULAR ──
+function postular(){
+  toast('¡Te postulaste exitosamente!');
+  setTimeout(()=>go('s-prest-chat'),800);
+}
+
+// ── MERCADO PAGO: CIERRE DE TRABAJO (PRESTADOR) ──
+function confirmarCobro(){
+  toast('⏳ Esperando que el cliente confirme el pago...');
+  setTimeout(()=>go('s-prest-pago-ok'), 1800);
+}
+
+// ── MERCADO PAGO: PAGO DEL SERVICIO (CLIENTE) ──
+function resetPagoCliente(){
+  const r=document.getElementById('pago-step-resumen');
+  const p=document.getElementById('pago-step-procesando');
+  const e=document.getElementById('pago-step-exito');
+  if(r) r.style.display='block';
+  if(p) p.style.display='none';
+  if(e) e.style.display='none';
+}
+function payWithMP(){
+  document.getElementById('pago-step-resumen').style.display='none';
+  document.getElementById('pago-step-procesando').style.display='block';
+  setTimeout(()=>{
+    document.getElementById('pago-step-procesando').style.display='none';
+    document.getElementById('pago-step-exito').style.display='block';
+  }, 1700);
+}
+
+// ── TOAST ──
+function toast(msg){
+  const el=document.getElementById('toast');
+  el.textContent=msg;
+  el.classList.add('show');
+  setTimeout(()=>el.classList.remove('show'),2600);
+}
+</script>
+</body>
+</html>
