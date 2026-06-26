@@ -2,10 +2,10 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>LABURO – Prototipo</title>
 <style>
-*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#CBD5E1;min-height:100vh;display:flex;justify-content:center;align-items:flex-start;padding:24px 0}
 #app{width:100%;max-width:390px;min-height:100vh;background:#F8FAFC;position:relative;overflow:hidden;box-shadow:0 8px 48px rgba(0,0,0,0.22),0 2px 8px rgba(0,0,0,0.1);border-radius:40px}
 .status-bar{background:#1B3A6B;height:48px;display:flex;align-items:center;justify-content:space-between;padding:0 24px;color:white;font-size:12px;font-weight:700;border-radius:40px 40px 0 0;flex-shrink:0}
@@ -286,6 +286,80 @@ select.finput{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.
   .mode-btn:hover{opacity:.9}
 }
 .card-active,.job-card{transition:all .15s}
+
+/* ═══════════════════════════════════════════
+   RESPONSIVE – CELULAR REAL (≤ 500 px)
+   En pantallas pequeñas el app ocupa toda la
+   pantalla sin el marco de "phone preview".
+═══════════════════════════════════════════ */
+@media (max-width: 500px) {
+
+  /* Body: sin fondo gris ni padding de showcase */
+  body {
+    background: #F8FAFC;
+    padding: 0;
+    align-items: stretch;
+    min-height: 100dvh;
+  }
+
+  /* App container: full screen, sin bordes ni sombra */
+  #app {
+    max-width: 100%;
+    border-radius: 0;
+    box-shadow: none;
+    min-height: 100vh;
+    min-height: 100dvh;
+  }
+
+  /* Barra de estado simulada: en el celular real
+     el OS tiene la suya, ocultamos la falsa */
+  .status-bar { display: none; }
+
+  /* Pantallas: ocupan el viewport completo.
+     dvh se adapta a la barra del navegador */
+  .screen {
+    min-height: 100vh;
+    min-height: 100dvh;
+    max-height: 100vh;
+    max-height: 100dvh;
+  }
+
+  /* Home hero: sin bordes redondeados en móvil */
+  .home-hero { border-radius: 0; }
+
+  /* Tab bar: espacio extra para el home indicator de iPhone */
+  .tabbar {
+    height: calc(64px + env(safe-area-inset-bottom, 0px));
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    flex-shrink: 0;
+  }
+
+  /* Modal de ubicación: fixed para cubrir el viewport entero */
+  .loc-modal { position: fixed; }
+
+  /* Toast: sube sobre el home indicator */
+  .toast {
+    bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+    max-width: calc(100vw - 40px);
+    white-space: normal;
+    text-align: center;
+  }
+
+  /* Inputs: mínimo 16px para evitar el auto-zoom de iOS */
+  .finput,
+  .search-input,
+  .chat-in,
+  #loc-text-input { font-size: 16px !important; }
+
+  /* Chips: un poco más de área táctil */
+  .chip { padding: 7px 13px; }
+
+  /* Botones: área táctil confortable */
+  .btn { min-height: 50px; }
+
+  /* Cat-grid: más espacio vertical en celdas */
+  .cat-card { padding: 15px 8px; }
+}
 </style>
 </head>
 <body>
